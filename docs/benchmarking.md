@@ -20,4 +20,14 @@ Docker sampling records per-container CPU and memory during the run. Prometheus 
 
 For a real-provider benchmark, configure the endpoint and an appropriate timeout before running the benchmark. Use separate reports and workload labels. A small sample on local CPU characterizes that provider setup only.
 
-[V2 Compose benchmark](../benchmarks/reports/v2-compose/benchmark.md) · [Historical V1 benchmark](../benchmarks/reports/compose-offline/benchmark.md)
+## Observed results
+
+The Windows client drove Linux Compose services on an Intel Core i9-12900H workstation. The first V2 sweep returned 60 errors in 2,400 measured requests. Logs showed transient tool failures and record misses while worker threads shared one SQLite connection. The same sweep after serializing cursor access returned zero errors. Interleaved owner and foreign reads also passed a wire regression.
+
+The corrected run measured median P95 of 28 ms for one domain and 46 ms for three domains at concurrency 1. At concurrency 16 those figures were 375 ms and 632 ms. The 50/s open-loop three-domain cell achieved a median 48 requests/s with P95 173 ms. The comparable earlier cell observed 37 requests/s, P95 619 ms and 13 errors. The corrected closed-loop cells had lower throughput and higher tail latency in this run. These results support the correctness fix and expose a throughput trade-off.
+
+The corrected cumulative profile measured approximately 1.001 MCP HTTP requests per tool execution. MCP HTTP averaged 8.39 ms and the worker section for SQLite-backed reads averaged 1.58 ms. The worker measurement includes cursor-lock wait and mapping, so it is an upper bound on SQL execution alone. CPU and scheduling overhead outside SQL warrant further profiling. V1's single-observation result remains historical.
+
+The local provider smoke benchmark used five one-request repetitions per workload after warm-up. After restricting the Accounts loop to explicit comparisons, ordinary semantic-router reads completed 10 of 10 samples with median observed latency of 1.29 s for one domain and 2.11 s for three domains. The earlier unscoped workflow returned clarification for all ten measured requests. These sparse samples describe a local CPU setup. The separate multi-step provider demo measures the comparison workflow.
+
+[V2 Compose benchmark](../benchmarks/reports/v2-compose/benchmark.md) · [Before SQLite serialization](../benchmarks/reports/v2-before-db-serialization/benchmark.md) · [Provider benchmark](../benchmarks/reports/v2-provider-smoke/benchmark.md) · [Earlier provider attempt](../benchmarks/reports/v2-provider-unscoped/benchmark.md) · [Historical V1 benchmark](../benchmarks/reports/compose-offline/benchmark.md)

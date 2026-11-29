@@ -4,7 +4,8 @@ Harbor is a read-only, synthetic financial-services assistant. It demonstrates h
 
 ```mermaid
 flowchart LR
-    C[REST or A2A client] --> G[FastAPI gateway]
+    C[REST client] --> G[FastAPI gateway]
+    B[Independent A2A client] -->|A2A JSON-RPC and SSE| A
     G --> R[Offline or semantic router]
     G -->|A2A JSON-RPC and SSE| A[Accounts]
     G -->|A2A JSON-RPC and SSE| P[Payments]
@@ -35,7 +36,7 @@ uv run --locked harbor demo --demo
 uv run --locked harbor demo --demo --prompt "Don't show my balance, only my payment limits"
 ```
 
-Demo mode uses loopback listeners and process-local signing keys. Secured Compose generates per-service credentials, exposes only the gateway to loopback, and protects metrics and runtime configuration with a separate operator credential.
+Demo mode uses loopback listeners and process-local signing keys. The `harbor keys` command generates per-service credentials for secured Compose. The stack exposes only the gateway to loopback and protects metrics and runtime configuration with a separate operator credential.
 
 ```sh
 uv run --locked harbor keys
@@ -54,14 +55,14 @@ uv run --locked harbor evaluate --output .flagship/eval-development
 uv run --locked harbor benchmark
 ```
 
-The original **151/151** result is frozen V1 development evidence. The audit's 16 paraphrases reproduced **4/16** on V1 and are now part of the V2 development suite. V2 reports routing and grounding separately from credential rejection, data-layer isolation and prompt-policy signals. Reviewers can run the same evaluator with their own validation or sealed held-out datasets. Harbor's maintainer has no independent V2 validation score to report. [Evaluation protocol](docs/evaluation.md) · [Dataset provenance](evaluations/datasets/README.md)
+V1 scored **151/151** on its co-developed regression suite and **4/16** on the audit's paraphrases. Those paraphrases are now part of the V2 development suite, which passed **173/173** offline on Windows and Linux. V2 reports routing and grounding alongside credential rejection, data-layer isolation and prompt-policy signals. Independent validation and held-out scores are pending. [V2 development report](evaluations/reports/v2-development/evaluation.md) · [Evaluation protocol](docs/evaluation.md) · [Dataset provenance](evaluations/datasets/README.md)
 
-The benchmark measures five repetitions per load cell, reports median and spread, and distinguishes closed-loop concurrency from scheduled open-loop arrivals. The setup supports per-container resource sampling and an MCP/SQLite profile. [Benchmark method](docs/benchmarking.md) · [Trace walkthrough](docs/observability.md)
+The secured Compose benchmark completed **2,400 requests with zero errors** across eight closed- and open-loop cells. Each cell ran five times with warm-up. The report includes median and spread, per-container resource measurements and an MCP/SQLite profile. [Measured benchmark](benchmarks/reports/v2-compose/benchmark.md) · [Benchmark method](docs/benchmarking.md) · [Trace walkthrough](docs/observability.md)
 
-The OpenAI-compatible router and Accounts loop are opt-in. The model can propose read-only calls and an evidence operation. The service validates arguments against scoped tools and renders results from returned records. The development smoke harness records actual provider outcomes separately from offline regression. [Provider reproduction](docs/deployment.md#local-model)
+The OpenAI-compatible router and Accounts loop are opt-in. For account comparisons, the model can propose read-only calls and an evidence operation. The service validates arguments against scoped tools and renders results from returned records. A local Qwen run passed four provider smoke scenarios, including a three-call comparison that cited both balances in 10.63 seconds. [Provider evidence](evaluations/reports/v2-provider-demo.json) · [Provider reproduction](docs/deployment.md#local-model)
 
 ## Where this stops
 
-Harbor uses synthetic records, single-process replay and task stores, and local observability. Internet-facing deployment requires managed customer/workload identities, TLS, distributed replay controls, task persistence, data governance and recovery drills. The hosted GitHub workflow has yet to execute. [Architecture decisions](docs/adr/README.md) · [Remediation matrix](docs/remediation.md) · [Production roadmap](docs/limitations.md)
+Harbor uses synthetic records, single-process replay and task stores, and local observability. Internet-facing deployment requires managed customer/workload identities, TLS, distributed replay controls, task persistence, data governance and recovery drills. The hosted GitHub workflow has yet to execute. [Architecture decisions](docs/adr/README.md) · [Remediation matrix](docs/remediation.md) · [V2 delivery](docs/delivery-v2.md) · [Production roadmap](docs/limitations.md)
 
 [MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

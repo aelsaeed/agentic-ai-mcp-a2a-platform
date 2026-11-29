@@ -1,0 +1,221 @@
+{
+  "cells": [
+    {
+      "arrival_rate": null,
+      "concurrency": 1,
+      "load": "closed_loop",
+      "repetitions": [
+        {
+          "dispatch_delay_p95_ms": 0.007,
+          "elapsed_s": 6.962560200001462,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 6962.373,
+          "p95_ms": 6962.373,
+          "p99_ms": 6962.373,
+          "requests": 1,
+          "throughput_rps": 0.14362532908509573,
+          "warmup_errors": 1
+        },
+        {
+          "dispatch_delay_p95_ms": 0.009,
+          "elapsed_s": 7.238134999999602,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 7237.899,
+          "p95_ms": 7237.899,
+          "p99_ms": 7237.899,
+          "requests": 1,
+          "throughput_rps": 0.13815713578153144,
+          "warmup_errors": 1
+        },
+        {
+          "dispatch_delay_p95_ms": 0.006,
+          "elapsed_s": 7.106396199997107,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 7106.062,
+          "p95_ms": 7106.062,
+          "p99_ms": 7106.062,
+          "requests": 1,
+          "throughput_rps": 0.14071830107085884,
+          "warmup_errors": 1
+        },
+        {
+          "dispatch_delay_p95_ms": 0.007,
+          "elapsed_s": 6.907035000003816,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 6906.748,
+          "p95_ms": 6906.748,
+          "p99_ms": 6906.748,
+          "requests": 1,
+          "throughput_rps": 0.14477992365746625,
+          "warmup_errors": 1
+        },
+        {
+          "dispatch_delay_p95_ms": 0.005,
+          "elapsed_s": 7.431614100001752,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 7431.459,
+          "p95_ms": 7431.459,
+          "p99_ms": 7431.459,
+          "requests": 1,
+          "throughput_rps": 0.13456027002260038,
+          "warmup_errors": 1
+        }
+      ],
+      "spread": {
+        "dispatch_delay_p95_ms": {
+          "maximum": 0.009,
+          "median": 0.007,
+          "minimum": 0.005
+        },
+        "error_rate": {
+          "maximum": 1.0,
+          "median": 1.0,
+          "minimum": 1.0
+        },
+        "p50_ms": {
+          "maximum": 7431.459,
+          "median": 7106.062,
+          "minimum": 6906.748
+        },
+        "p95_ms": {
+          "maximum": 7431.459,
+          "median": 7106.062,
+          "minimum": 6906.748
+        },
+        "p99_ms": {
+          "maximum": 7431.459,
+          "median": 7106.062,
+          "minimum": 6906.748
+        },
+        "throughput_rps": {
+          "maximum": 0.14477992365746625,
+          "median": 0.14071830107085884,
+          "minimum": 0.13456027002260038
+        }
+      },
+      "workload": "single"
+    },
+    {
+      "arrival_rate": null,
+      "concurrency": 1,
+      "load": "closed_loop",
+      "repetitions": [
+        {
+          "dispatch_delay_p95_ms": 0.007,
+          "elapsed_s": 2.6062000000019907,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 2606.021,
+          "p95_ms": 2606.021,
+          "p99_ms": 2606.021,
+          "requests": 1,
+          "throughput_rps": 0.38370040672213807,
+          "warmup_errors": 1
+        },
+        {
+          "dispatch_delay_p95_ms": 0.006,
+          "elapsed_s": 2.637579000002006,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 2637.377,
+          "p95_ms": 2637.377,
+          "p99_ms": 2637.377,
+          "requests": 1,
+          "throughput_rps": 0.3791355633326014,
+          "warmup_errors": 1
+        },
+        {
+          "dispatch_delay_p95_ms": 0.006,
+          "elapsed_s": 2.8293801999971038,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 2829.069,
+          "p95_ms": 2829.069,
+          "p99_ms": 2829.069,
+          "requests": 1,
+          "throughput_rps": 0.35343429631727247,
+          "warmup_errors": 1
+        },
+        {
+          "dispatch_delay_p95_ms": 0.007,
+          "elapsed_s": 2.8241477999981726,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 2823.973,
+          "p95_ms": 2823.973,
+          "p99_ms": 2823.973,
+          "requests": 1,
+          "throughput_rps": 0.3540891167242193,
+          "warmup_errors": 1
+        },
+        {
+          "dispatch_delay_p95_ms": 0.006,
+          "elapsed_s": 2.2295852999959607,
+          "error_rate": 1.0,
+          "errors": 1,
+          "p50_ms": 2229.442,
+          "p95_ms": 2229.442,
+          "p99_ms": 2229.442,
+          "requests": 1,
+          "throughput_rps": 0.4485139007697134,
+          "warmup_errors": 1
+        }
+      ],
+      "spread": {
+        "dispatch_delay_p95_ms": {
+          "maximum": 0.007,
+          "median": 0.006,
+          "minimum": 0.006
+        },
+        "error_rate": {
+          "maximum": 1.0,
+          "median": 1.0,
+          "minimum": 1.0
+        },
+        "p50_ms": {
+          "maximum": 2829.069,
+          "median": 2637.377,
+          "minimum": 2229.442
+        },
+        "p95_ms": {
+          "maximum": 2829.069,
+          "median": 2637.377,
+          "minimum": 2229.442
+        },
+        "p99_ms": {
+          "maximum": 2829.069,
+          "median": 2637.377,
+          "minimum": 2229.442
+        },
+        "throughput_rps": {
+          "maximum": 0.4485139007697134,
+          "median": 0.3791355633326014,
+          "minimum": 0.35343429631727247
+        }
+      },
+      "workload": "multi"
+    }
+  ],
+  "compose_resource_samples": {},
+  "cumulative_service_profile": {},
+  "environment": {
+    "architecture": "AMD64",
+    "implementation": "cpython",
+    "logical_cpu_count": 20,
+    "os": "Windows 11 10.0.26300",
+    "processor": "Qwen2.5-3B Q4_K_M, llama.cpp b12845 CPU, Intel Core i9-12900H",
+    "python": "3.12.16",
+    "recorded_at_utc": "2026-11-29T20:57:05+00:00"
+  },
+  "model_mode": "openai",
+  "requests_per_repetition": 1,
+  "resource_usage": {},
+  "schema_version": 2,
+  "topology": "five loopback listeners in one process",
+  "warmups_per_repetition": 1
+}

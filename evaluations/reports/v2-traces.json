@@ -1,7 +1,7 @@
 {
-  "correlation_id": "e2f2447123b04150ac97ca019a6b81e4",
+  "correlation_id": "1b84904f07fd486fa51d02e41181acea",
   "failure": {
-    "correlation_id": "f62d08b99ca646ce945be9868da055af",
+    "correlation_id": "6e1f2cd9dbd740b8b53284f1e9ff2771",
     "error": "not_available",
     "error_operations": [
       "agent.execute",
@@ -9,7 +9,7 @@
       "route.branch",
       "tool.get_account_balance"
     ],
-    "trace_id": "d8686b0f671036e48dbf1bf4c62da019"
+    "trace_id": "10d5a39000a5d28b310ad11f970ba927"
   },
   "prometheus_targets_up": {
     "accounts": 1,
@@ -32,7 +32,7 @@
     "gateway.ask": 1,
     "mcp.client": 3,
     "mcp.invoke": 3,
-    "mcp.rpc": 6,
+    "mcp.rpc": 3,
     "route.branch": 3,
     "route.plan": 1,
     "tool.get_account_balance": 1,
@@ -53,5 +53,5 @@
       "parent": "mcp.rpc"
     }
   ],
-  "trace_id": "c6b5c203fb0d5c923d9764e63fa2ec53"
+  "trace_id": "8328d42238b9168af7cf76607f5bf58d"
 }

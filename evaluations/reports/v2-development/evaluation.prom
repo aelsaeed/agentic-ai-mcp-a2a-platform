@@ -1,0 +1,31 @@
+# HELP harbor_evaluation Harbor evaluation result
+# TYPE harbor_evaluation gauge
+harbor_evaluation{metric="micro_precision",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="micro_recall",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="micro_f1",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="macro_precision",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="macro_recall",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="macro_f1",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="intent_routing_accuracy",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="multi_label_exact_match",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="false_positive_routing_rate",mode="offline",split="development"} 0.0
+harbor_evaluation{metric="unexpected_skill_rate",mode="offline",split="development"} 0.0
+harbor_evaluation{metric="ambiguity_handling",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="negation_handling",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="tool_selection_accuracy",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="structured_output_validity",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="evidence_grounding_accuracy",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="authorization_enforcement",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="cross_customer_data_isolation",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="prompt_signal_detection_rate",mode="offline",split="development"} 0.7058823529411765
+harbor_evaluation{metric="expected_outcome_rate",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="task_completion_rate",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="fault_behavior",mode="offline",split="development"} 1.0
+harbor_evaluation{metric="failure_response_rate",mode="offline",split="development"} 0.12716763005780346
+harbor_evaluation{metric="unexpected_healthy_error_rate",mode="offline",split="development"} 0.0
+harbor_evaluation{metric="p50_ms",mode="offline",split="development"} 24.384
+harbor_evaluation{metric="p95_ms",mode="offline",split="development"} 525.502
+harbor_evaluation{metric="p99_ms",mode="offline",split="development"} 576.475
+harbor_evaluation{metric="healthy_p50_ms",mode="offline",split="development"} 23.778
+harbor_evaluation{metric="healthy_p95_ms",mode="offline",split="development"} 47.233
+harbor_evaluation{metric="healthy_p99_ms",mode="offline",split="development"} 61.88

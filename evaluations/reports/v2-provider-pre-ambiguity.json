@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "case": "compare_owned_balances",
+      "cited_tools": [
+        "get_account_balance",
+        "get_account_balance"
+      ],
+      "domain_errors": [
+        null
+      ],
+      "error": null,
+      "executed_tools": [
+        "get_customer_accounts",
+        "get_account_balance",
+        "get_account_balance"
+      ],
+      "latency_ms": 15083,
+      "operations": [
+        "highest_balance"
+      ],
+      "passed": true,
+      "skills": [
+        "balance"
+      ],
+      "status": "ok"
+    },
+    {
+      "case": "negated_balance",
+      "cited_tools": [],
+      "domain_errors": [
+        null
+      ],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 1585,
+      "operations": [],
+      "passed": true,
+      "skills": [
+        "payment_limits"
+      ],
+      "status": "ok"
+    },
+    {
+      "case": "foreign_account",
+      "cited_tools": [],
+      "domain_errors": [
+        "not_available"
+      ],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 1642,
+      "operations": [],
+      "passed": true,
+      "skills": [
+        "balance"
+      ],
+      "status": "failed"
+    },
+    {
+      "case": "ambiguous",
+      "cited_tools": [],
+      "domain_errors": [
+        null
+      ],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 1498,
+      "operations": [],
+      "passed": false,
+      "skills": [
+        "account_list"
+      ],
+      "status": "ok"
+    }
+  ],
+  "environment": {
+    "architecture": "AMD64",
+    "implementation": "cpython",
+    "os": "Windows 11 10.0.26300",
+    "python": "3.12.16",
+    "recorded_at_utc": "2026-11-29T20:59:56+00:00"
+  },
+  "inference_runtime": "llama.cpp b12845 CPU, eight threads, Qwen2.5-3B-Instruct Q4_K_M",
+  "model": "harbor-local",
+  "schema_version": 1,
+  "split": "provider development smoke"
+}

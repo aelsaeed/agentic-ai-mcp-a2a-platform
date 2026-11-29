@@ -1,35 +1,31 @@
-# Implementation progress
+# Harbor V2 progress
 
-Validation date 29 November 2026.
+Baseline `8f3767c`. Remediation branch `harbor-v2-remediation`.
 
-| Milestone | Status | Evidence and decisions |
-| --- | --- | --- |
-| 1. Research and design | Complete | Verified A2A 1.0 and MCP 2026-07-28, selected official Python SDKs 1.3.1 and 2.3.0, and resolved the Python 3.12 uv lockfile. |
-| 2. Protocol services | Complete | Three A2A Agent Cards, JSON-RPC, streamed task lifecycle and owner-scoped cancellation. Actual MCP Streamable HTTP and role-filtered SDK tool discovery and invocation. |
-| 3. Orchestration | Complete | FastAPI gateway, typed planning, configurable policy, fan-out, aggregation, deterministic provider and an optional OpenAI-compatible provider. Verified the native and Compose demos. |
-| 4. Reliability, security and telemetry | Complete | Signed link deadlines and identities, scoped SQL reads, bounded retries and task retention, partial outcomes, metrics and trace context. Captured a real Jaeger trace and five Prometheus targets. |
-| 5. Evaluation | Complete | 151 hand-authored scenarios and all offline gates passed. JSON, Markdown and Prometheus evidence are checked in. |
-| 6. Quality and performance | Complete | 33 tests passed on Windows and Linux. All 12 gated core modules cleared 85% combined line and branch coverage. Measured 600 Compose requests with zero errors. Added GitHub Actions release and security gates. |
-| 7. Developer workflow and docs | Complete | README, ADRs, threat model, deployment guide, Makefile, examples, optional observability overlay, validation commands and MIT license. |
-| 8. Architecture and quality self-review | Complete | Reviewed identity, data access, retry, cancellation, telemetry, configuration, and supply-chain boundaries. Windows audit found zero known advisories across 95 locked packages checked. Gitleaks found no secret matches in Git history. |
+| Milestone | Evidence |
+| --- | --- |
+| Baseline reproduction | Audit paraphrases reproduced at 4/16. Independent raw requests reproduced A2A lifecycle failure. Deadline and partial-failure tests failed under V1 behavior. |
+| Wire and reliability | `d714b48` corrected task creation, plain-text continuation, deadline classification and ordinary branch failure isolation. |
+| Security and grounding | `ad41bfd` added opaque identity, request-bound Ed25519 proofs, replay protection, secured Compose, scoped typed MCP and split-aware evaluation. |
+| Benchmarks and coverage | `189ffbb` added repeated closed- and open-loop cells and coverage for release-tooling modules. After SQLite cursor serialization, the same 2,400-request sweep had zero errors, compared with 60 in the earlier run. |
+| Documentation | `671a1f5` documented deployment, evaluation ownership, protocol scope, and eleven individual ADRs. |
+| Provider validation | `6ded959` separated explicit model-driven comparisons from ordinary reads. The final local model smoke passed four scenarios. The earlier overly broad loop and ambiguous route are retained as historical evidence. |
 
-## Key decisions
+## Current evidence
 
-- Typed Python owns one planning pass and one fan-out/fan-in cycle. The gateway owns the retry policy.
-- A shared domain runtime instantiates separate A2A services, credentials and skill sets.
-- Synthetic SQLite uses query-only access after seeding and integer money amounts.
-- The optional model proposes labels. The rest of the system owns policy, tool arguments, authorization and evidence.
-- This is a local repository. Hosted CI and provider-backed inference are unverified.
+The final candidate passed 69 tests on Windows and 69 on Linux. All 18 gated modules met their thresholds. Offline development evaluation passed 173 of 173 on both platforms. Secured Compose and native loopback demos passed. The dependency audit covered 95 packages with zero reported advisories or skips.
 
-## Evidence
+- [Remediation matrix](docs/remediation.md)
+- [Release delivery report](docs/delivery-v2.md)
+- [Combined line and branch coverage](evaluations/reports/v2-core-coverage.md)
+- [V2 development evaluation](evaluations/reports/v2-development/evaluation.md)
+- [Local provider smoke](evaluations/reports/v2-provider-demo.json)
+- [Secured Compose benchmark](benchmarks/reports/v2-compose/benchmark.md)
+- [Repeated provider benchmark](benchmarks/reports/v2-provider-smoke/benchmark.md)
+- [Success and failure traces](evaluations/reports/v2-traces.json)
 
-- [Core coverage](evaluations/reports/core-coverage.md)
-- [Offline golden evaluation](evaluations/reports/offline/evaluation.md)
-- [Compose benchmark](benchmarks/reports/compose-offline/benchmark.md)
-- [Jaeger and Prometheus evidence](evaluations/reports/trace-demo.json)
-- [Architecture and quality self-review](docs/review.md)
+## Outstanding
 
-## Official references
-
-- [A2A 1.0 specification](https://a2a-protocol.org/v1.0.0/specification/) and [SDK release 1.3.1](https://github.com/a2aproject/a2a-python/releases/tag/v1.3.1)
-- [MCP 2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28) and [SDK release 2.3.0](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.3.0)
+- Independent reviewers own fresh validation and held-out prompts. The evaluator and schemas are ready. Archived V1 and V2 development results do not establish generalization.
+- Hosted Actions awaits approved publication. Local verification covers Windows and Linux, secured Compose, style, types, tests, evaluation, and supply-chain scans.
+- Production identity, cross-replica state and replay protection, remote data governance, and restoration remain outside the local reference deployment.
