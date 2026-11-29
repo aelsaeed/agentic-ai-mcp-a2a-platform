@@ -26,9 +26,21 @@ class RoutingPolicy(BaseModel):
     default_timeout_ms: Annotated[int, Field(ge=150, le=15000)] = 3500
     attempt_ms: Annotated[int, Field(ge=75, le=10000)] = 1100
     cancel_ms: Annotated[int, Field(ge=20, le=500)] = 100
+    connect_ms: Annotated[int, Field(ge=20, le=2000)] = 250
+    retry_base_ms: Annotated[int, Field(ge=1, le=200)] = 25
     retries: Annotated[int, Field(ge=0, le=2)] = 1
     concurrency: Annotated[int, Field(ge=1, le=256)] = 32
     parallel: Annotated[int, Field(ge=1, le=8)] = 4
+
+    @model_validator(mode="after")
+    def budget_relationships(self) -> Self:
+        backoff_ms = self.retry_base_ms * (2**self.retries - 1)
+        scheduled = self.attempt_ms * (self.retries + 1) + self.cancel_ms + backoff_ms
+        if self.connect_ms > self.attempt_ms or scheduled > self.default_timeout_ms:
+            raise ValueError(
+                "Connection, attempts, backoff and cleanup must fit the default deadline"
+            )
+        return self
 
 
 def service_url(url: str, *, local_only: bool = False) -> str:

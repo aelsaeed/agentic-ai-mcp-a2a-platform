@@ -18,7 +18,7 @@ from a2a.server.tasks.task_updater import TaskUpdater
 from a2a.types import a2a_pb2 as a2a
 from google.protobuf.json_format import MessageToDict, ParseDict
 from google.protobuf.struct_pb2 import Value
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 from starlette.applications import Starlette
 from starlette.authentication import SimpleUser
 from starlette.requests import Request
@@ -27,8 +27,9 @@ from starlette.routing import Route
 from starlette.types import ASGIApp
 
 from flagship.agents.tasks import BoundedTaskStore
+from flagship.agents.text import EXAMPLES, render, text_work
 from flagship.catalog import CAPABILITIES
-from flagship.contracts import Domain, Outcome, Work
+from flagship.contracts import Ask, Domain, Outcome, Skill, Work
 from flagship.http import BodyLimit, LinkBoundary, close_telemetry
 from flagship.observability import Observe, Telemetry
 from flagship.protocols.mcp import McpTools, attach_headers
@@ -51,8 +52,8 @@ def make_card(domain: Domain, url: str) -> a2a.AgentCard:
             ),
         ],
         capabilities=a2a.AgentCapabilities(streaming=True),
-        default_input_modes=[MODE],
-        default_output_modes=[MODE],
+        default_input_modes=[MODE, "text/plain"],
+        default_output_modes=[MODE, "text/plain"],
         security_schemes={
             "serviceBearer": a2a.SecurityScheme(
                 http_auth_security_scheme=a2a.HTTPAuthSecurityScheme(
@@ -68,7 +69,11 @@ def make_card(domain: Domain, url: str) -> a2a.AgentCard:
         ],
         skills=[
             a2a.AgentSkill(
-                id=skill, name=definition.title, description=definition.title, tags=[domain]
+                id=skill,
+                name=definition.title,
+                description=f"{definition.title} for the authenticated customer.",
+                tags=[domain],
+                examples=[EXAMPLES[skill]],
             )
             for skill, definition in CAPABILITIES.items()
             if definition.domain == domain
@@ -101,22 +106,8 @@ class DomainExecutor(AgentExecutor):
     async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
         assert context.task_id and context.context_id and context.call_context
         updater = TaskUpdater(event_queue, context.task_id, context.context_id)
-        request = context.message
-        try:
-            if (
-                request is None
-                or len(request.parts) != 1
-                or not request.parts[0].HasField("data")
-                or context.current_task is not None
-            ):
-                raise ValueError("Expected a new, structured work packet")
-            work = Work.model_validate(MessageToDict(request.parts[0].data))
-        except (ValidationError, ValueError):
-            await updater.failed(updater.new_agent_message([a2a.Part(text="invalid_arguments")]))
-            return
-
-        claims = context.call_context.state["claims"]
-        with self.telemetry.span("agent.execute", {"agent.skill": work.skill}):
+        current = context.current_task
+        if current is None:
             await event_queue.enqueue_event(
                 a2a.Task(
                     id=context.task_id,
@@ -124,6 +115,53 @@ class DomainExecutor(AgentExecutor):
                     status=a2a.TaskStatus(state=a2a.TaskState.TASK_STATE_SUBMITTED),
                 )
             )
+        request = context.message
+        claims = context.call_context.state["claims"]
+        generic = False
+        try:
+            if request is None or len(request.parts) != 1:
+                raise ValueError("Expected one text or structured part")
+            part = request.parts[0]
+            generic = part.HasField("text")
+            if generic:
+                text = Ask(prompt=part.text).prompt
+                pending: Skill | None = None
+                if current is not None:
+                    if current.status.state != a2a.TaskState.TASK_STATE_INPUT_REQUIRED:
+                        raise ValueError("Only interrupted text tasks can be resumed")
+                    label = current.metadata.fields.get("harbor.pending_skill")
+                    if label and label.string_value:
+                        pending = TypeAdapter(Skill).validate_python(label.string_value)
+                selected, decision, next_skill = text_work(
+                    text, claims.subject, self.domain, pending
+                )
+                if decision:
+                    message = updater.new_agent_message([a2a.Part(text=decision.message)])
+                    if decision.status == "clarification_required":
+                        await updater.update_status(
+                            a2a.TaskState.TASK_STATE_INPUT_REQUIRED,
+                            message=message,
+                            metadata={"harbor.pending_skill": next_skill or ""},
+                        )
+                    else:
+                        await updater.reject(message)
+                    return
+                if selected is None:
+                    raise ValueError("Expected a single supported skill")
+                work = selected
+            elif part.HasField("data") and current is None:
+                work = Work.model_validate(MessageToDict(part.data))
+            else:
+                raise ValueError("Unsupported message part")
+            if CAPABILITIES[work.skill].domain != self.domain:
+                raise ValueError("Skill is outside this domain")
+        except (ValidationError, ValueError):
+            await updater.reject(
+                updater.new_agent_message([a2a.Part(text="Unsupported or invalid request.")])
+            )
+            return
+
+        with self.telemetry.span("agent.execute", {"agent.skill": work.skill}):
             await updater.start_work()
             try:
                 async with asyncio.timeout(claims.remaining()), self.active:
@@ -136,15 +174,12 @@ class DomainExecutor(AgentExecutor):
             except TimeoutError:
                 self.telemetry.timeouts.labels("agent").inc()
                 result = Outcome(skill=work.skill, agent=self.domain, error="deadline_exceeded")
-            await updater.add_artifact(
-                [
-                    a2a.Part(
-                        data=ParseDict(result.model_dump(mode="json"), Value()), media_type=MODE
-                    )
-                ],
-                name="outcome",
-                last_chunk=True,
-            )
+            parts = [
+                a2a.Part(data=ParseDict(result.model_dump(mode="json"), Value()), media_type=MODE)
+            ]
+            if generic and result.evidence:
+                parts.append(a2a.Part(text=render(result.evidence), media_type="text/plain"))
+            await updater.add_artifact(parts, name="outcome", last_chunk=True)
             terminal = updater.complete if result.error is None else updater.failed
             await terminal()
             self.telemetry.event("agent_outcome", skill=work.skill, result=result.error or "ok")
@@ -159,7 +194,7 @@ def create_agent(domain: Domain, settings: Settings, telemetry: Telemetry) -> AS
     auth = LinkAuth(domain, settings.mode == "demo")
     http = httpx2.AsyncClient(
         trust_env=False,
-        timeout=10.0,
+        timeout=None,
         event_hooks={"request": [attach_headers]},
         limits=httpx2.Limits(max_connections=settings.routing.concurrency),
     )

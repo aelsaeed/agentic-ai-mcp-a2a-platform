@@ -137,6 +137,13 @@ class Telemetry:
             },
         )
 
+    def failure(self, code: str, error: Exception | None = None) -> None:
+        span = trace.get_current_span()
+        span.set_status(trace.StatusCode.ERROR, code)
+        span.set_attribute("error.type", type(error).__name__ if error else code)
+        fields = {"error_type": type(error).__name__} if error else {}
+        self.event(code, **fields)
+
     @contextmanager
     def span(
         self,

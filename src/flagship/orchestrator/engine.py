@@ -3,6 +3,7 @@
 import asyncio
 import random
 import time
+from dataclasses import dataclass
 from typing import Literal, TypedDict
 
 from flagship.catalog import CAPABILITIES
@@ -18,6 +19,16 @@ from flagship.settings import RoutingPolicy
 class Identifiers(TypedDict):
     correlation_id: str
     trace_id: str
+
+
+@dataclass(frozen=True)
+class Budget:
+    deadline_ms: int
+    expires_at: float
+    reserve_s: float
+
+    def remaining(self, *, reserve: bool = True) -> float:
+        return max(0.0, self.expires_at - time.monotonic() - (self.reserve_s if reserve else 0.0))
 
 
 MESSAGES = {
@@ -40,13 +51,13 @@ class Orchestrator:
         self.agents = agents
         self.telemetry = telemetry
 
-    async def delegate(self, work: Work, subject: Subject, deadline_ms: int) -> Outcome:
+    async def delegate(self, work: Work, subject: Subject, budget: Budget) -> Outcome:
         policy = self.routing
         domain = CAPABILITIES[work.skill].domain
         attempts = 0
         error = "agent_unavailable"
         for index in range(policy.retries + 1):
-            remaining = deadline_ms / 1000 - time.time() - policy.cancel_ms / 1000
+            remaining = budget.remaining()
             if remaining <= 0.02:
                 error = "deadline_exceeded"
                 break
@@ -58,28 +69,36 @@ class Orchestrator:
                     work,
                     domain,
                     subject,
-                    deadline_ms,
+                    budget.deadline_ms,
                     min(remaining, policy.attempt_ms / 1000),
                 )
                 return outcome.model_copy(update={"attempts": attempts})
             except TransientAgentError:
-                delay = random.uniform(0, 0.025 * (2**index))
                 if index < policy.retries:
-                    await asyncio.sleep(min(delay, max(0.0, remaining / 2)))
+                    available = budget.remaining() - 0.02
+                    if available <= 0:
+                        error = "deadline_exceeded"
+                        break
+                    delay = random.uniform(0, policy.retry_base_ms * (2**index) / 1000)
+                    await asyncio.sleep(min(delay, available))
         return Outcome.model_validate(
             {"skill": work.skill, "agent": domain, "error": error, "attempts": attempts}
         )
 
     async def ask(self, request: Ask, subject: Subject) -> Answer:
-        budget = request.timeout_ms or self.routing.default_timeout_ms
-        deadline = int(time.time() * 1000) + budget
+        total_ms = request.timeout_ms or self.routing.default_timeout_ms
+        budget = Budget(
+            deadline_ms=int(time.time() * 1000) + total_ms,
+            expires_at=time.monotonic() + total_ms / 1000,
+            reserve_s=min(self.routing.cancel_ms, total_ms / 3) / 1000,
+        )
         details = Identifiers(correlation_id=correlation.get(), trace_id=trace_id())
         with self.telemetry.span("route.plan"):
             decision = guard(request.prompt, subject)
             if decision is not None:
                 return Answer(status=decision.status, message=decision.message, **details)
             try:
-                async with asyncio.timeout(max(0.001, (budget - self.routing.cancel_ms) / 1000)):
+                async with asyncio.timeout(budget.remaining()):
                     intents = await self.model.intents(request.prompt)
             except TimeoutError:
                 self.telemetry.timeouts.labels("planner").inc()
@@ -89,8 +108,8 @@ class Orchestrator:
                     error="deadline_exceeded",
                     **details,
                 )
-            except ModelError:
-                self.telemetry.event("model_failure")
+            except ModelError as error:
+                self.telemetry.failure("model_failure", error)
                 return Answer(
                     status="failed",
                     message="The configured model could not classify this request.",
@@ -121,11 +140,19 @@ class Orchestrator:
                     return Outcome(
                         skill=item.skill, agent=domain, attempts=0, error="agent_unavailable"
                     )
-                return await self.delegate(item, subject, deadline)
+                with self.telemetry.span("route.branch", {"agent.skill": item.skill}):
+                    try:
+                        outcome = await self.delegate(item, subject, budget)
+                    except Exception as error:
+                        self.telemetry.failure("agent_unexpected_error", error)
+                        return Outcome(skill=item.skill, agent=domain, error="agent_unavailable")
+                    if outcome.error:
+                        self.telemetry.failure(outcome.error)
+                    return outcome
 
         tasks: list[asyncio.Task[Outcome]] = []
         try:
-            async with asyncio.timeout(max(0, deadline / 1000 - time.time())):
+            async with asyncio.timeout(budget.remaining(reserve=False)):
                 async with asyncio.TaskGroup() as group:
                     tasks = [group.create_task(delegate(item)) for item in work]
         except TimeoutError:

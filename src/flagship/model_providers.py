@@ -100,5 +100,5 @@ async def model_provider(settings: Settings, telemetry: Telemetry) -> AsyncItera
         return
     key = os.getenv("FLAGSHIP_MODEL_API_KEY")
     headers = {"authorization": f"Bearer {key}"} if key else {}
-    async with httpx.AsyncClient(headers=headers, trust_env=False, timeout=10.0) as client:
+    async with httpx.AsyncClient(headers=headers, trust_env=False, timeout=None) as client:
         yield OpenAICompatible(settings, client, telemetry)

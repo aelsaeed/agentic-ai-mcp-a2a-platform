@@ -30,7 +30,7 @@ def create_gateway(settings: Settings, telemetry: Telemetry) -> ASGIApp:
     pooled = httpx.AsyncClient(
         trust_env=False,
         follow_redirects=False,
-        timeout=httpx.Timeout(1.5, connect=0.25),
+        timeout=httpx.Timeout(None, connect=settings.routing.connect_ms / 1000),
         limits=httpx.Limits(max_connections=slots * settings.routing.parallel + 4),
     )
     agents = A2AAgents(settings, link_auth, pooled, telemetry)

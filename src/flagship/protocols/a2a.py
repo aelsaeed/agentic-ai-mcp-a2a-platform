@@ -7,7 +7,7 @@ from uuid import uuid4
 
 import httpx
 from a2a.client import A2ACardResolver, ClientCallContext
-from a2a.client.errors import A2AClientError, AgentCardResolutionError
+from a2a.client.errors import A2AClientError, A2AClientTimeoutError, AgentCardResolutionError
 from a2a.client.transports.jsonrpc import JsonRpcTransport
 from a2a.types import a2a_pb2 as a2a
 from a2a.utils.errors import A2AError
@@ -196,6 +196,16 @@ class A2AAgents:
             except A2AError as error:
                 if not task_id and retryable(error):
                     raise TransientAgentError from error
+                if isinstance(error, A2AClientTimeoutError) or isinstance(
+                    error.__cause__, httpx.TimeoutException
+                ):
+                    self.telemetry.timeouts.labels("a2a_attempt").inc()
+                    return Outcome(
+                        skill=work.skill,
+                        agent=domain,
+                        error="deadline_exceeded",
+                        task_id=task_id or None,
+                    )
                 return Outcome(skill=work.skill, agent=domain, error="agent_unavailable")
             except (ValidationError, ValueError):
                 return Outcome(skill=work.skill, agent=domain, error="invalid_agent_response")
