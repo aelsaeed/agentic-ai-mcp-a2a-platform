@@ -1,4 +1,6 @@
-# Architecture and quality self-review
+# Historical V1 architecture and quality self-review
+
+This snapshot records the checks for baseline `8f3767c`. See the [V2 remediation matrix](remediation.md) for current evidence.
 
 ## Validation
 

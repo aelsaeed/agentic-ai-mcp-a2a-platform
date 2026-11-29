@@ -1,87 +1,67 @@
-# Agentic AI MCP/A2A Platform
+# Harbor
 
-Harbor is an independent, synthetic-data reference implementation for a read-only financial-services assistant. A customer can request account, payment and support information in one call. The gateway discovers and delegates skills over A2A, and agents retrieve typed evidence over MCP. The default mode runs locally through both real protocols with no model endpoint, API key or GPU.
-
-The engineering problem is preserving ownership, deadlines and evidence across agent and tool boundaries. Harbor carries verified identity and a request deadline between services, validates every artifact and preserves successful results when one domain is unavailable.
+Harbor is a read-only, synthetic financial-services assistant. It demonstrates how a gateway can delegate work across agent boundaries while preserving customer ownership, deadlines, and evidence. The repository is `agentic-ai-mcp-a2a-platform`.
 
 ```mermaid
 flowchart LR
-    C[Client] -->|REST| G[FastAPI gateway]
-    G -->|A2A 1.0| A[Accounts agent]
-    G -->|A2A 1.0| P[Payments agent]
-    G -->|A2A 1.0| S[Support agent]
-    A -->|MCP Streamable HTTP| M[MCP tool server]
+    C[REST or A2A client] --> G[FastAPI gateway]
+    G --> R[Offline or semantic router]
+    G -->|A2A JSON-RPC and SSE| A[Accounts]
+    G -->|A2A JSON-RPC and SSE| P[Payments]
+    G -->|A2A JSON-RPC and SSE| S[Support]
+    A --> L[Optional Accounts reasoning loop]
+    A -->|MCP Streamable HTTP| M[MCP data service]
     P -->|MCP Streamable HTTP| M
     S -->|MCP Streamable HTTP| M
+    L --> M
     M --> D[(Synthetic SQLite)]
 ```
 
-**A2A** is the delegation boundary. Agent Cards advertise skills, and JSON-RPC plus SSE exposes working, completed and canceled task states. **MCP** is the tool boundary. The server provides role-scoped discovery and invocation of read-only data tools. See the [request sequence](docs/architecture.md) and [protocol contracts](docs/protocol-interoperability.md).
+A2A carries delegation, task state, clarification, streaming and cancellation. MCP discovers and invokes scoped tools. The gateway owns parallel routing, retry and result aggregation. In model mode, the Accounts agent selects from live tool definitions, follows up on evidence and cites the typed facts it used. Trusted code binds customer identity, checks arguments and renders financial claims. Payments and Support are deterministic domain services. [Architecture](docs/architecture.md) · [Wire contracts](docs/protocol-interoperability.md)
 
-## Run locally
+## Run it
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run the following in the checkout. The commands work in Bash and PowerShell.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the checkout. Bash and PowerShell both work.
 
 ```sh
 uv sync --locked
-uv run --locked flagship up
+uv run --locked harbor up --demo
 ```
 
 In a second terminal:
 
 ```sh
-uv run --locked flagship demo
-uv run --locked flagship demo --prompt "Show my spending and payment limits"
+uv run --locked harbor demo --demo
+uv run --locked harbor demo --demo --prompt "Don't show my balance, only my payment limits"
 ```
 
-The default demo returns the available balance for the signed-in customer, the status of synthetic payment `PM-1001`, and the card replacement policy. The result includes the selected skills, evidence tools, A2A task IDs, correlation ID and trace ID. The REST schema is available at [localhost:8090/docs](http://127.0.0.1:8090/docs) while the gateway is running. Press Ctrl+C to stop the stack.
+Demo mode uses loopback listeners and process-local signing keys. Secured Compose generates per-service credentials, exposes only the gateway to loopback, and protects metrics and runtime configuration with a separate operator credential.
 
-Docker Compose runs each service in a separate container. Use `docker compose up -d --build --wait` and the same demo command. Stop it with `docker compose down`. See [deployment](docs/deployment.md) for per-service configuration and the optional OpenAI-compatible model adapter.
+```sh
+uv run --locked harbor keys
+docker compose --env-file .flagship/identity/compose.env up -d --build --wait
+uv run --locked harbor demo
+docker compose --env-file .flagship/identity/compose.env down
+```
 
-## Behavior under failure
+[Deployment and OpenAI-compatible configuration](docs/deployment.md) · [Threat model](docs/threat-model.md)
 
-The gateway decomposes requests, fans out by discovered skill, and aggregates typed results. It owns admission, attempt timeouts and bounded transient retries. It never redispatches a task after observing acceptance. Signed deadlines and best-effort cancellation bound downstream work.
-
-Customer scope comes from verified credentials. Agents have different MCP tool allowlists, and the store requires an owner predicate for each private record. The classifier proposes skill labels. Argument binding, authorization and evidence remain server-side. See [reliability](docs/reliability.md), the [threat model](docs/threat-model.md) and the [architecture decisions](docs/adr/README.md).
-
-## Measured evidence
-
-- **Tests.** 33 passed on Windows and in a Linux container. Every core module passed the combined 85% line-and-branch coverage gate. The minimum measured coverage was 88.48%. [Coverage report](evaluations/reports/core-coverage.md)
-- **Offline evaluation.** 151 of 151 scenarios passed. Skills, domain selection, tool selection, grounded facts, isolation checks and fault behavior met the configured deterministic gates. The dataset includes deliberate errors and partial outcomes. [Evaluation report](evaluations/reports/offline/evaluation.md)
-- **Benchmark.** 600 measured requests with zero errors. At concurrency 1, P95 was 29.2 ms for a single agent and 39.0 ms for three agents. At concurrency 16, P95 was 340.0 ms and 557.0 ms, respectively. [Benchmark report](benchmarks/reports/compose-offline/benchmark.md)
-- **Observability.** A Compose demo produced a linked trace across the gateway, all three agents and MCP. Prometheus scraped all five services. [Trace evidence](evaluations/reports/trace-demo.json)
+## Evaluate and inspect
 
 ```sh
 uv run --locked pytest
-uv run --locked flagship evaluate
-uv run --locked flagship benchmark
+uv run --locked harbor evaluate --output .flagship/eval-development
+uv run --locked harbor benchmark
 ```
 
-The published evidence in this checkout measures deterministic offline inference. For opt-in real-model evaluation and benchmark interpretation, see [evaluation and benchmark methodology](docs/evaluation.md).
+The original **151/151** result is frozen V1 development evidence. The audit's 16 paraphrases reproduced **4/16** on V1 and are now part of the V2 development suite. V2 reports routing and grounding separately from credential rejection, data-layer isolation and prompt-policy signals. Reviewers can run the same evaluator with their own validation or sealed held-out datasets. Harbor's maintainer has no independent V2 validation score to report. [Evaluation protocol](docs/evaluation.md) · [Dataset provenance](evaluations/datasets/README.md)
 
-## Inspect a distributed request
+The benchmark measures five repetitions per load cell, reports median and spread, and distinguishes closed-loop concurrency from scheduled open-loop arrivals. The setup supports per-container resource sampling and an MCP/SQLite profile. [Benchmark method](docs/benchmarking.md) · [Trace walkthrough](docs/observability.md)
 
-```sh
-docker compose -f docker-compose.yml -f infrastructure/observability.compose.yml up -d --build --wait
-uv run --locked python scripts/trace_demo.py
-```
+The OpenAI-compatible router and Accounts loop are opt-in. The model can propose read-only calls and an evidence operation. The service validates arguments against scoped tools and renders results from returned records. The development smoke harness records actual provider outcomes separately from offline regression. [Provider reproduction](docs/deployment.md#local-model)
 
-Use the returned ID to inspect the request in Jaeger. Follow the same correlation ID in service logs and use Prometheus to examine request, routing, retry and tool metrics. [Observability walkthrough](docs/observability.md)
+## Where this stops
 
-## Repository map
+Harbor uses synthetic records, single-process replay and task stores, and local observability. Internet-facing deployment requires managed customer/workload identities, TLS, distributed replay controls, task persistence, data governance and recovery drills. The hosted GitHub workflow has yet to execute. [Architecture decisions](docs/adr/README.md) · [Remediation matrix](docs/remediation.md) · [Production roadmap](docs/limitations.md)
 
-| Path | Responsibility |
-| --- | --- |
-| `src/flagship/orchestrator`, `agents`, `mcp_server` | Gateway, independent agent runtime and synthetic data service |
-| `src/flagship/protocols` | Official SDK clients and contract checks |
-| `src/flagship/policies.py`, `security.py`, `model_providers.py` | Request policies, trust boundaries and model adapter |
-| `tests`, `evaluations`, `benchmarks` | Regression tests, golden dataset and measured reports |
-| `docs`, `infrastructure`, `.github/workflows` | Decisions, deployment and quality gates |
-
-Python 3.12, FastAPI, Pydantic, the official A2A and MCP Python SDKs, SQLite, OpenTelemetry, Prometheus, pytest, Ruff, mypy, uv and Docker Compose make up the stack.
-
-## Production readiness
-
-Customer and task state are local fixtures. Deploying this architecture with real data would require customer and workload identity, mTLS, shared task and event storage, data governance, capacity planning and tested recovery. The classifier has a bounded English vocabulary, and the OpenAI-compatible adapter has contract coverage. The repository documents the additional validation needed for real-model and production use. [Limitations and roadmap](docs/limitations.md)
-
-[MIT license](LICENSE) · [Contribution guide](CONTRIBUTING.md) · [Security policy](SECURITY.md)
+[MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

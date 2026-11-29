@@ -1,63 +1,57 @@
-# Deployment
+# Deploy Harbor
 
-## Local development
-
-Python 3.12, uv and Git are sufficient. uv installs the pinned Python dependencies. After the first install, the offline stack has no model, API or cloud dependency.
+## Isolated native demo
 
 ```sh
 uv sync --locked
-uv run --locked flagship up
+uv run --locked harbor up --demo
 ```
 
-Open another terminal in the checkout.
+Run `uv run --locked harbor demo --demo` in a second terminal. The supervisor starts five real HTTP listeners in one process on ports 8090–8094 and stops on Ctrl+C. Demo keys are generated in memory for that process. Separate service processes use secured credentials. Demo bindings accept loopback addresses only. `flagship` remains a compatibility alias for the `harbor` command.
+
+## Secured Docker Compose
 
 ```sh
-uv run --locked flagship demo
-uv run --locked flagship demo --prompt "Show my spending and payment limits"
-uv run --locked pytest
-uv run --locked flagship evaluate
-uv run --locked flagship benchmark
+uv run --locked harbor keys
+docker compose --env-file .flagship/identity/compose.env up -d --build --wait
+uv run --locked harbor demo
+docker compose --env-file .flagship/identity/compose.env down
 ```
 
-These commands work in Bash or PowerShell. Press Ctrl+C in the supervisor terminal to stop. For an individual service, use `uv run --locked flagship serve accounts` and set its origin and downstream environment variables as needed. Default loopback ports are 8090 for the gateway, 8091–8093 for agents and 8094 for MCP.
+On Unix, generate credentials as the non-root user running Compose. The generated env file passes that numeric UID/GID to the containers so they can read their own files. Credential files are created exclusively with owner permissions where supported. Windows uses inherited workspace ACLs. Keep the directory private. The key generator fails on an existing destination to protect active credentials. Generate a fresh directory and deliberately replace mounts when rotating.
 
-## Containers
-
-```sh
-docker compose up -d --build --wait
-uv run --locked flagship demo
-docker compose down
-```
-
-Each service runs as a separate process and container from the same locked image. The containers run as a numeric non-root user, drop capabilities and use a read-only root filesystem. Compose publishes the gateway to loopback and registers internal service DNS origins. Optional telemetry is enabled with the overlay in [Observability](observability.md).
-
-## Runtime configuration
+The gateway listens on host loopback. Agents and MCP stay on the Compose network. Containers run as non-root with read-only roots and dropped capabilities. The gateway mounts only its credential document. Agent and MCP containers each receive their own document. The optional observability overlay mounts the metrics token separately for Prometheus. For a native secured supervisor, set `FLAGSHIP_CREDENTIALS` to the generated directory and run `harbor up`.
 
 | Variable | Purpose |
 | --- | --- |
-| `FLAGSHIP_{GATEWAY,ACCOUNTS,PAYMENTS,SUPPORT,MCP}_URL` | Operator-controlled base origins. Match agent and MCP inbound Host headers to their configured origins. |
-| `FLAGSHIP_ROUTING` | JSON object for `enabled_domains`, `max_skills`, `default_timeout_ms`, `attempt_ms`, `cancel_ms`, `retries`, `concurrency` and `parallel`. |
-| `FLAGSHIP_MODEL_MODE` | `offline` by default or `openai` for the compatible adapter. |
-| `FLAGSHIP_MODEL_URL`, `FLAGSHIP_MODEL_NAME`, `FLAGSHIP_MODEL_API_KEY` | Base endpoint ending in `/v1`, model name and optional credential. Configure the gateway only. |
-| `FLAGSHIP_MODE` | Set `secured` to require environment credentials. The provided Compose file is a demo topology. |
-| `FLAGSHIP_CUSTOMER_TOKENS` | Gateway-only JSON object mapping `demo-alex` and `demo-jamie` to distinct customer bearer strings. |
-| `FLAGSHIP_KEY_<CALLER>_<TARGET>` | A distinct secret of at least 32 bytes on both sides of each trusted link. |
-| `FLAGSHIP_CLIENT_TOKEN` | Override the synthetic demo customer bearer in the CLI. |
-| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | Optional full endpoint, including `/v1/traces`. |
+| `FLAGSHIP_MODE` | `secured` by default. The `up --demo` switch selects isolated native demo mode. |
+| `FLAGSHIP_CREDENTIALS` | Role-specific JSON file or directory containing each role's document. |
+| `FLAGSHIP_*_URL` | Operator-controlled service origins used by Agent Cards and clients. |
+| `FLAGSHIP_ROUTING` | JSON request budget, attempt and connection caps, retry count, base jitter, cleanup and admission settings. |
+| `HARBOR_CUSTOMER_JWT_KEY_FILE` | Pinned public key for an external customer JWT issuer. Configure issuer, audience and algorithm with `HARBOR_CUSTOMER_JWT_ISSUER`, `HARBOR_CUSTOMER_JWT_AUDIENCE` and `HARBOR_CUSTOMER_JWT_ALGORITHM`. |
+| `FLAGSHIP_CLIENT_TOKEN` | Explicit client bearer for the CLI. Without an override, secured Compose uses the generated client credential file. |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | Configured exporter URL ending in `/v1/traces`. |
 
-For secured mode, issue the three `GATEWAY_<DOMAIN>` link keys and the three `<DOMAIN>_MCP` keys. Scope each secret to its gateway/agent/MCP endpoints. The gateway also needs the customer credential mapping. Inject these through the deployment secret mechanism. Configure TLS and the identity perimeter before any remote exposure. Read the [threat model](threat-model.md) for remaining controls.
+TLS at the perimeter and in transit, identity-provider discovery and rotation, network policy and distributed replay caches belong to a remote deployment. Use a separate authorization scope and operational ingress before exposing real data. [Threat model](threat-model.md)
 
-## Optional model
+## Local model
 
-The adapter expects the OpenAI-compatible `POST /v1/chat/completions` response shape. Configure a local Ollama or vLLM endpoint that supports this shape and can return a JSON intent object. The gateway sends the prompt to the configured endpoint and returns a visible model error for unsuccessful or invalid responses.
+Use an OpenAI-compatible `/v1/chat/completions` endpoint. The local development smoke used llama.cpp and the publicly available Qwen2.5-3B-Instruct Q4_K_M model. The model and its runtime are external dependencies with their own terms. With a local server already listening on port 11435:
 
-PowerShell example for a local inference endpoint with an already downloaded model.
+```sh
+uv run --locked python scripts/provider_demo.py --url http://127.0.0.1:11435/v1 --model harbor-local
+```
+
+For an interactive PowerShell run:
 
 ```powershell
 $env:FLAGSHIP_MODEL_MODE = 'openai'
-$env:FLAGSHIP_MODEL_URL = 'http://127.0.0.1:11434/v1'
-$env:FLAGSHIP_MODEL_NAME = '<installed-model>'
-uv run --locked flagship up
+$env:FLAGSHIP_MODEL_URL = 'http://127.0.0.1:11435/v1'
+$env:FLAGSHIP_MODEL_NAME = 'harbor-local'
+$env:FLAGSHIP_ROUTING = '{"default_timeout_ms":30000,"attempt_ms":26000,"retries":0,"cancel_ms":200}'
+uv run --locked harbor up --demo
 ```
 
-In Bash, use `export FLAGSHIP_MODEL_MODE=openai` and the corresponding `export` commands for the URL and model name. To test with a remote provider, configure the API key through the shell or secret store. Real inference is optional and may incur provider costs.
+Use `export` in Bash. Set `FLAGSHIP_MODEL_FORMAT=json_object` for providers that support JSON mode without JSON Schema. JSON Schema mode is the default. The gateway and Accounts agent consume the configured endpoint. The gateway sends prompts to the provider and the Accounts workflow may additionally send authorized synthetic evidence. Use only approved providers and data. Configure `FLAGSHIP_MODEL_API_KEY` only for endpoints that require it. Model failures remain visible.
+
+[Qwen model card](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF) · [llama.cpp release used for local smoke](https://github.com/ggml-org/llama.cpp/releases/tag/b12845)

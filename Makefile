@@ -1,14 +1,16 @@
 UV ?= uv
-.PHONY: sync up demo test lint typecheck evaluate benchmark compose observe down
+COMPOSE = docker compose --env-file .flagship/identity/compose.env
+STACK = -f docker-compose.yml -f infrastructure/observability.compose.yml
+.PHONY: sync up demo test lint typecheck evaluate benchmark keys compose observe down
 
 sync:
 	$(UV) sync --locked
 
 up:
-	$(UV) run --locked flagship up
+	$(UV) run --locked harbor up --demo
 
 demo:
-	$(UV) run --locked flagship demo
+	$(UV) run --locked harbor demo --demo
 
 test:
 	$(UV) run --locked pytest
@@ -21,16 +23,19 @@ typecheck:
 	$(UV) run --locked mypy
 
 evaluate:
-	$(UV) run --locked flagship evaluate
+	$(UV) run --locked harbor evaluate
 
 benchmark:
-	$(UV) run --locked flagship benchmark
+	$(UV) run --locked harbor benchmark
+
+keys:
+	$(UV) run --locked harbor keys
 
 compose:
-	docker compose up -d --build --wait
+	$(COMPOSE) up -d --build --wait
 
 observe:
-	docker compose -f docker-compose.yml -f infrastructure/observability.compose.yml up -d --build --wait
+	$(COMPOSE) $(STACK) up -d --build --wait
 
 down:
-	docker compose -f docker-compose.yml -f infrastructure/observability.compose.yml down
+	$(COMPOSE) $(STACK) down

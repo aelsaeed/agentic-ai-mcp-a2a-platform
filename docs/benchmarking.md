@@ -1,0 +1,23 @@
+# Harbor benchmarks
+
+Run against the secured Compose stack with the observability overlay. Start on a fresh stack so the cumulative profile reflects the intended measurement period. Keep other load idle. Measure from a separate load generator for production sizing.
+
+```sh
+uv run --locked harbor keys
+docker compose --env-file .flagship/identity/compose.env -f docker-compose.yml -f infrastructure/observability.compose.yml up -d --build --wait
+uv run --locked harbor benchmark --url http://127.0.0.1:8090 --requests 60 --concurrency 16 --rate 20 --rate 50 --repetitions 5 --warmups 4 --docker-project flagship --prometheus-url http://127.0.0.1:9090 --output .flagship/bench-v2
+```
+
+Reuse existing credentials where present. For a local smoke benchmark without Docker, omit the URL, Docker and Prometheus arguments. The native runner starts loopback services. Both modes use real A2A and MCP transport. In secured mode the CLI reads customer and metrics credentials from the generated directory. Supply separate approved credentials when testing a different deployment.
+
+## Method
+
+Each workload and load setting gets at least five time-window repetitions with a fresh HTTP client and a warm-up before each. Server processes and their caches remain active across repetitions. The report retains each measurement and presents medians and full minimum–maximum spread. Throughput counts completed attempts including errors.
+
+Closed-loop workers send a new request after receiving a response. Open-loop workers schedule requests at a constant rate independently of completion. Open-loop latency starts at scheduled arrival and includes waiting for the client's finite dispatch slots. The report records dispatch delay separately. End-to-end latency includes both protocols. Compare P50, P95 and P99 alongside error counts and achieved rate.
+
+Docker sampling records per-container CPU and memory during the run. Prometheus counters on a freshly created stack reveal MCP server wall time, individual tool time and actual SQLite worker execution time. These are observations from one host and support a bottleneck hypothesis. They do not isolate every scheduler, Python, HTTP, TLS or container overhead.
+
+For a real-provider benchmark, configure the endpoint and an appropriate timeout before running the benchmark. Use separate reports and workload labels. A small sample on local CPU characterizes that provider setup only.
+
+[V2 Compose benchmark](../benchmarks/reports/v2-compose/benchmark.md) · [Historical V1 benchmark](../benchmarks/reports/compose-offline/benchmark.md)

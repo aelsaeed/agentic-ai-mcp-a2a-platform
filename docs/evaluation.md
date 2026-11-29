@@ -1,38 +1,33 @@
-# Evaluation and benchmark
+# Evaluation protocol
 
-## Golden evaluation
+## Splits and provenance
 
-The [versioned fixture](../evaluations/datasets/golden-v1.jsonl) holds 151 hand-authored synthetic scenarios. Expectations cover skills, tools, anchored facts, errors, retry counts and request budgets. Both customer identities, all seven MCP tools and the three domain boundaries appear in the corpus. Fault presets remove a live agent listener or inject a fixed error or delay at a real transport boundary.
+| Split | Role | Status |
+| --- | --- | --- |
+| V1 development | Frozen 151 cases and original run | Historical 151/151. The rules and cases were developed together. |
+| V2 development | 151 original prompts with V2 expectation updates, the 16 audit paraphrases, and six additional remediation cases | Local offline wire run. |
+| Validation | Externally authored prompts available for remediation feedback | Awaiting an independently authored dataset. |
+| Held-out | Externally owned prompts withheld from implementation | Runner and schema are verified. Final prompts and score belong to the independent evaluator. |
 
-```sh
-uv run --locked flagship evaluate --output .flagship/evaluation
-```
-
-The command launches real HTTP listeners, makes REST requests and validates the response model. It compares each scenario against explicit expected values. It writes a JSON report with per-case checks, a Markdown summary and a Prometheus exposition snapshot. The process returns a nonzero status when a threshold in [thresholds.json](../evaluations/thresholds.json) fails. CI uses the same command. Fault scopes, credentials and policies use the evaluation fixture defaults.
-
-| Metric | Definition |
-| --- | --- |
-| Routing accuracy | Fraction of cases with the correct skill set and expected domain for each outcome. |
-| Multi-intent precision and recall | Micro-averaged overlap, predicted and required skill counts over cases that require multiple skills. |
-| Tool selection | Exact map of skill to evidence tool. Expected failures require absent evidence. |
-| Structured validity | Valid REST model, unique outcomes, coherent evidence/error fields or expected 401 structure. |
-| Grounded correctness | All fixture fields match for cases expected to return facts. |
-| Authorization and isolation | Full scenario equality for adversarial and cross-customer cases. |
-| Completion and expected outcomes | Correct successful evidence tools per expected task, and exact scenario gates across all categories. |
-| Error rates | Overall failed, partial or invalid responses, including deliberate negative cases. Healthy error rate counts unexpected service failures only. |
-| P50 and P95 | Nearest-rank client-observed latency. Healthy latency is also reported. |
-
-An opt-in real-model evaluation uses the same deterministic judgment with the configured OpenAI-compatible classifier. Set the model environment as described in [Deployment](deployment.md), then use `uv run --locked flagship evaluate --mode openai --output .flagship/evaluation-openai`. Keep results labeled with model, runtime and mode. The committed [offline report](../evaluations/reports/offline/evaluation.md) measures the deterministic provider.
-
-## Benchmark
-
-Start the Compose stack and run the benchmark from a second terminal.
+The audit's original 16 prompts had 4/16 correct routes when replayed against V1 policy. They moved to V2 development once they informed implementation. Treat only fresh, independently written cases as external evidence. If a held-out miss informs changes, move that case to development and reserve a fresh holdout.
 
 ```sh
-docker compose -f docker-compose.yml -f infrastructure/observability.compose.yml up -d --build --wait
-uv run --locked flagship benchmark --url http://127.0.0.1:8090 --requests 150 --concurrency 16
+uv run --locked harbor evaluate --output .flagship/eval-development
+uv run --locked harbor evaluate --split validation --dataset /external/validation.jsonl --manifest /external/validation-manifest.json --output .flagship/eval-validation
+uv run --locked harbor evaluate --split heldout --dataset /external/heldout.jsonl --manifest /external/heldout-manifest.json --output /external/evidence
 ```
 
-The benchmark exercises one- and three-domain workflows at concurrency 1 and the supplied concurrency. Each cell warms up with five sequential requests and then uses a closed-loop worker pool with shared keep-alive connections. Reported latency includes client-observed REST time and both downstream protocol hops. Throughput is completed attempts per second and includes unsuccessful attempts. A non-OK or invalid response counts as an error. Running without `--url` starts five loopback listeners in one process.
+Use Windows absolute paths in PowerShell as appropriate. The holder should run the third command against a clean frozen commit, keep case text private, and share the aggregate report and dataset hash. Set `--mode openai` for provider-backed evaluation and record model configuration. Use workload-appropriate `--thresholds` established before the run. [External dataset instructions and schemas](../evaluations/datasets/README.md)
 
-The [Compose baseline](../benchmarks/reports/compose-offline/benchmark.md) records the actual client environment and results. Interpret it as a local topology measurement. Repeat on the target hardware and isolate other load before comparing runs.
+## What the metrics count
+
+- Intent routing uses exact label sets across authenticated scenarios. Multi-label exact match includes cases where the model incorrectly predicts multiple labels. Micro scores aggregate label errors across cases. Macro scores average active labels. False-positive routing measures predictions on cases expecting no route. Unexpected-skill rate also captures extra labels on positive cases.
+- Ambiguity measures the declared outcome. Negation checks both skill selection and the domain of the actual result.
+- Tool selection compares expected and observed evidence tools on cases with expected or unexpected evidence. Grounding counts exact typed fixture facts per expected task. A task is complete only when its tool, domain and checked facts agree.
+- Credential enforcement counts real 401 checks. Data-layer isolation requires a delegated task ID, a scoped tool rejection and no unauthorized evidence. Prompt-signal detection measures only a heuristic and carries no security gate.
+- Failure-response rate includes expected negative and fault cases. Unexpected healthy error rate is the release signal for failed service execution. The evaluator reports nearest-rank P50, P95 and P99 including and excluding deliberate fault profiles.
+- Case-level proportions report sample counts and Wilson 95% intervals. Correlated labels and repeated facts omit binomial intervals. These intervals describe sampling uncertainty only when the dataset construction supports it.
+
+The offline P95 ceiling of 750 ms on healthy loopback cases leaves shared-runner headroom while catching order-of-magnitude regressions. External quality thresholds are initial screening targets for a probabilistic system. Credential rejection and data-layer ownership remain mandatory at 100%. Without relevant cases, the security gate fails for missing evidence.
+
+[Historical development report](../evaluations/reports/offline/evaluation.md) · [V2 development report](../evaluations/reports/v2-development/evaluation.md) · [Benchmarks](benchmarking.md)

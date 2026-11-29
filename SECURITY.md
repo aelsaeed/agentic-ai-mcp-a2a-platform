@@ -1,7 +1,9 @@
-# Security
+# Harbor security
 
-Harbor is a synthetic-data reference platform. Run demo mode on a trusted workstation. The bundled customer credentials and signing keys are public fixtures. Secured mode requires distinct link keys and customer tokens from the environment. See the [threat model](docs/threat-model.md) for the boundaries and deployment requirements.
+Use the explicit loopback demo to inspect synthetic workflows. Use generated scoped credentials for standalone services and Compose. Treat generated files and provider credentials as private, and limit the public gateway to trusted local use until production TLS and identity controls are in place.
 
-Report vulnerabilities privately to the repository owner. After publication, use GitHub's private vulnerability reporting if the repository enables it. Include the affected version and behavior, expected authorization boundary and impact. Use synthetic data in all reports and omit credentials.
+The quality workflow audits the lockfile and scans Git history for credentials. Security tests exercise secured TCP traffic, invalid and expired proofs, replay, request binding, role-scoped tools and ownership.
 
-The quality workflow scans pinned Python dependencies with pip-audit and Git history with Gitleaks. Security regressions exercise both wire protocols and customer authorization.
+Report vulnerabilities privately to the repository owner. Once published, use GitHub private vulnerability reporting if enabled. Include the affected version, authorization boundary and expected/actual behavior. Use synthetic references and redact secrets.
+
+[Threat model](docs/threat-model.md) · [Deployment](docs/deployment.md)

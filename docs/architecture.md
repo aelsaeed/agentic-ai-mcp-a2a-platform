@@ -1,61 +1,35 @@
-# Architecture
+# Harbor architecture
 
-Harbor gives an authenticated synthetic customer one interface for account, payment and support information. A request can span domains while each domain retains its protocol capability, execution state and tool privileges.
-
-```mermaid
-flowchart LR
-    CLI[CLI or REST client] -->|REST| GW[FastAPI gateway]
-    GW --> Planner[Intent provider and routing policy]
-    GW -->|A2A JSON-RPC and SSE| A[Accounts]
-    GW -->|A2A JSON-RPC and SSE| P[Payments]
-    GW -->|A2A JSON-RPC and SSE| S[Support]
-    A -->|MCP Streamable HTTP| MCP[MCP tool service]
-    P -->|MCP Streamable HTTP| MCP
-    S -->|MCP Streamable HTTP| MCP
-    MCP --> DB[(Synthetic SQLite)]
-    GW -.-> Trace[OTLP and Prometheus]
-    A -.-> Trace
-    P -.-> Trace
-    S -.-> Trace
-    MCP -.-> Trace
-```
-
-| Component | Owns |
-| --- | --- |
-| Gateway | Customer authentication, policy, intent planning, card discovery, request budget, retry, aggregation |
-| Domain agents | A2A task state, skill validation, scoped MCP access, typed evidence and domain calculations |
-| MCP server | Scoped tool discovery and calls, input and output validation, per-customer queries, tool audits |
-| Model provider | Intent labels only. The server owns argument binding and evidence. |
-| Evaluation | Independent expected outcomes, gates and measured reports |
+The gateway accepts a validated REST message and authenticated customer. It classifies positive intent, binds references and allocates a monotonic local duration. Domain-specific work is delegated over A2A. Agent Cards advertise version, skills and example text. The gateway pins the discovered endpoint to its configured origin.
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
+    participant User
     participant G as Gateway
-    participant A as Accounts agent
-    participant P as Payments agent
-    participant M as MCP server
+    participant A as Accounts
+    participant M as MCP
     participant S as SQLite
-    C->>G: Ask for balance and payment limits
-    G->>G: Verify customer and bind skills
-    par Balance
-        G->>A: SendStreamingMessage
-        A-->>G: Submitted and working
-        A->>M: List tools and call balance
-        M->>S: Lookup for authenticated subject
-        M-->>A: Typed balance
-        A-->>G: Evidence artifact and completed
-    and Limits
-        G->>P: SendStreamingMessage
-        P-->>G: Submitted and working
-        P->>M: List tools and call limits
-        M->>S: Lookup for authenticated subject
-        M-->>P: Typed limits
-        P-->>G: Evidence artifact and completed
-    end
-    G-->>C: Aggregate, task IDs and trace ID
+    participant L as Optional model
+    User->>G: Ask which account holds the highest balance
+    G->>L: Classify and identify exclusions
+    G->>A: Signed A2A streamed work
+    A-->>G: Submitted then working
+    A->>M: Discover scoped tools
+    A->>L: Request structured tool decision
+    L-->>A: List owned accounts
+    A->>M: Invoke list with bound identity
+    M->>S: Read owned account IDs
+    A->>L: Select account references
+    L-->>A: Choose the balance tool and known IDs
+    A->>M: Read balances under the same owner scope
+    A->>L: Select evidence and comparison operation
+    A->>A: Calculate and render verified facts
+    A-->>G: Typed artifact and terminal update
+    G-->>User: Evidence and trace ID
 ```
 
-Card discovery uses configured origins and a short cache. Retries live at the gateway. Evidence carries the producing tool and validated data. Spending aggregates the last twenty transactions by expense category, excludes credits, and reports the number of records considered. Customer support documents are fixed synthetic records queried by topic and collection.
+The semantic router and Accounts workflow share one validated model adapter. Independent workload tokens carry identity and deadline into MCP. The model sees only a task's instructions and authorized evidence, and chooses among closed action shapes. The agent enforces role scope, argument types, explicit references, evidence indices, one absolute deadline, and four tool calls with at most seven outer decision rounds. Account-list expansion includes one additional transition when the model selects the listed comparison operands. The service computes comparisons and renders the response using typed values.
 
-See [decisions](adr/README.md), [interoperability](protocol-interoperability.md) and [reliability](reliability.md).
+The offline provider and generic text workflow depend on deterministic policies. Payments and Support delegate scoped read tools. No component exposes a financial write operation. Concurrent gateway branches keep successful results when another branch fails.
+
+[Protocol interoperability](protocol-interoperability.md) · [Decision records](adr/README.md)
