@@ -300,7 +300,7 @@ def markdown(report: dict[str, Any]) -> str:
         f"Model **{report['model_mode']}**. Topology **{report['topology']}**.",
         "",
         "Values show repetition median [minimum–maximum]. "
-        "Latency and throughput are rounded for display.",
+        "Latency is rounded to whole milliseconds. Rates show one decimal place.",
         "Open-loop latency starts at scheduled arrival, including local queueing.",
         "",
         *(f"- {key} = {value}" for key, value in report["environment"].items()),
@@ -317,10 +317,12 @@ def markdown(report: dict[str, Any]) -> str:
         values = []
         for key in ("p50_ms", "p95_ms", "p99_ms", "throughput_rps", "error_rate"):
             scale = 100 if key == "error_rate" else 1
+            decimals = 0 if key.endswith("_ms") else 1
             sample = cell["spread"][key]
             values.append(
-                f"{scale * sample['median']:.0f} [{scale * sample['minimum']:.0f}–"
-                f"{scale * sample['maximum']:.0f}]" + ("%" if scale == 100 else "")
+                f"{scale * sample['median']:.{decimals}f} "
+                f"[{scale * sample['minimum']:.{decimals}f}–"
+                f"{scale * sample['maximum']:.{decimals}f}]" + ("%" if scale == 100 else "")
             )
         lines.append("| " + " | ".join([cell["workload"], load, *values]) + " |")
     if report["resource_usage"]:

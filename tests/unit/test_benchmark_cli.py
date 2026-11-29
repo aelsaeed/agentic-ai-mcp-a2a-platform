@@ -62,6 +62,20 @@ def test_benchmark_summary_and_cli_validation(monkeypatch) -> None:
         ]
     )
     assert summary["p95_ms"] == {"median": 3, "minimum": 1, "maximum": 5}
+    summary["throughput_rps"] = {"median": 0.5, "minimum": 0.4, "maximum": 0.8}
+    report = benchmark.markdown(
+        {
+            "model_mode": "openai",
+            "topology": "loopback",
+            "environment": {},
+            "cells": [
+                {"arrival_rate": None, "concurrency": 1, "workload": "multi", "spread": summary}
+            ],
+            "resource_usage": {},
+            "cumulative_service_profile": {},
+        }
+    )
+    assert "0.5 [0.4–0.8]" in report
     assert benchmark.memory_mib("1.5GiB / 4GiB") == 1536
     assert len(benchmark.configurations(16, [20, 50])) == 8
     for argv in (
