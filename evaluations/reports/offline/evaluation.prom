@@ -1,0 +1,18 @@
+# HELP flagship_evaluation Golden evaluation result
+# TYPE flagship_evaluation gauge
+flagship_evaluation{metric="routing_accuracy",mode="offline"} 1.0
+flagship_evaluation{metric="multi_intent_precision",mode="offline"} 1.0
+flagship_evaluation{metric="multi_intent_recall",mode="offline"} 1.0
+flagship_evaluation{metric="tool_selection_accuracy",mode="offline"} 1.0
+flagship_evaluation{metric="structured_output_validity",mode="offline"} 1.0
+flagship_evaluation{metric="grounded_correctness",mode="offline"} 1.0
+flagship_evaluation{metric="unauthorized_rejection",mode="offline"} 1.0
+flagship_evaluation{metric="cross_customer_isolation",mode="offline"} 1.0
+flagship_evaluation{metric="expected_outcome_rate",mode="offline"} 1.0
+flagship_evaluation{metric="task_completion_rate",mode="offline"} 1.0
+flagship_evaluation{metric="fault_behavior",mode="offline"} 1.0
+flagship_evaluation{metric="error_rate",mode="offline"} 0.1390728476821192
+flagship_evaluation{metric="healthy_error_rate",mode="offline"} 0.0
+flagship_evaluation{metric="p50_ms",mode="offline"} 30.977
+flagship_evaluation{metric="p95_ms",mode="offline"} 552.569
+flagship_evaluation{metric="healthy_p95_ms",mode="offline"} 58.741

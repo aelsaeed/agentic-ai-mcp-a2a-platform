@@ -1,0 +1,45 @@
+{
+  "correlation_id": "8aa46ca0bba045a990bd0cd05ff4c53a",
+  "prometheus_targets_up": {
+    "accounts": 1,
+    "gateway": 1,
+    "mcp": 1,
+    "payments": 1,
+    "support": 1
+  },
+  "services": [
+    "accounts",
+    "gateway",
+    "mcp",
+    "payments",
+    "support"
+  ],
+  "span_counts": {
+    "a2a.card": 3,
+    "a2a.delegate": 3,
+    "a2a.rpc": 3,
+    "agent.execute": 3,
+    "gateway.ask": 1,
+    "mcp.client": 3,
+    "mcp.rpc": 6,
+    "route.plan": 1,
+    "tool.get_account_balance": 1,
+    "tool.get_payment_status": 1,
+    "tool.search_support_policies": 1
+  },
+  "tool_parent_edges": [
+    {
+      "child": "tool.get_account_balance",
+      "parent": "mcp.rpc"
+    },
+    {
+      "child": "tool.get_payment_status",
+      "parent": "mcp.rpc"
+    },
+    {
+      "child": "tool.search_support_policies",
+      "parent": "mcp.rpc"
+    }
+  ],
+  "trace_id": "722064bdee7d08c1232db314d8007527"
+}

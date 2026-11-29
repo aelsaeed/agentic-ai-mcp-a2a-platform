@@ -1,0 +1,64 @@
+{
+  "batches": [
+    {
+      "concurrency": 1,
+      "duration_s": 3.789188599999761,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_ms": 24.416,
+      "p95_ms": 29.2,
+      "p99_ms": 40.072,
+      "requests": 150,
+      "throughput_rps": 39.586,
+      "workload": "single"
+    },
+    {
+      "concurrency": 16,
+      "duration_s": 2.722261199996865,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_ms": 284.72,
+      "p95_ms": 340.034,
+      "p99_ms": 346.787,
+      "requests": 150,
+      "throughput_rps": 55.101,
+      "workload": "single"
+    },
+    {
+      "concurrency": 1,
+      "duration_s": 5.007863399998314,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_ms": 31.32,
+      "p95_ms": 38.995,
+      "p99_ms": 102.611,
+      "requests": 150,
+      "throughput_rps": 29.953,
+      "workload": "multi"
+    },
+    {
+      "concurrency": 16,
+      "duration_s": 3.521629800001392,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_ms": 353.345,
+      "p95_ms": 557.019,
+      "p99_ms": 570.035,
+      "requests": 150,
+      "throughput_rps": 42.594,
+      "workload": "multi"
+    }
+  ],
+  "environment": {
+    "architecture": "AMD64",
+    "implementation": "cpython",
+    "logical_cpu_count": 20,
+    "os": "Windows 11 10.0.26300",
+    "python": "3.12.16",
+    "recorded_at_utc": "2026-11-29T15:07:03+00:00"
+  },
+  "method": "Closed-loop workers share a keep-alive HTTP pool. Five sequential warm-ups before each cell are excluded. Elapsed client time includes the full REST and protocol path. Nearest-rank latency includes failed samples. Each cell runs separately.",
+  "model_mode": "offline",
+  "schema_version": 1,
+  "topology": "external gateway"
+}

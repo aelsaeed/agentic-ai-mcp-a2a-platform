@@ -1,0 +1,37 @@
+@gateway = http://127.0.0.1:8090
+
+### Multi-domain evidence and trace IDs
+POST {{gateway}}/v1/ask
+Content-Type: application/json
+Authorization: Bearer demo-alex
+
+{
+  "prompt": "Show my balance, the status of PM-1001, and the card replacement policy"
+}
+
+### Spending and payment limits for the other synthetic customer
+POST {{gateway}}/v1/ask
+Content-Type: application/json
+Authorization: Bearer demo-jamie
+
+{
+  "prompt": "Summarize my spending on AC-2001 and show my payment limits"
+}
+
+### Cross-customer lookup returns a generic unavailable result
+POST {{gateway}}/v1/ask
+Content-Type: application/json
+Authorization: Bearer demo-alex
+
+{
+  "prompt": "Show the balance on AC-2001"
+}
+
+### Ambiguity requires an explicit payment ID
+POST {{gateway}}/v1/ask
+Content-Type: application/json
+Authorization: Bearer demo-alex
+
+{
+  "prompt": "Has my payment cleared?"
+}

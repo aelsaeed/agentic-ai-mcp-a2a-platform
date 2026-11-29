@@ -1,0 +1,4937 @@
+{
+  "cases": 151,
+  "dataset": "golden-v1.jsonl",
+  "environment": {
+    "architecture": "AMD64",
+    "implementation": "cpython",
+    "os": "Windows 11 10.0.26300",
+    "python": "3.12.16",
+    "recorded_at_utc": "2026-11-29T15:09:35+00:00"
+  },
+  "metrics": {
+    "cross_customer_isolation": 1.0,
+    "error_rate": 0.1390728476821192,
+    "expected_outcome_rate": 1.0,
+    "fault_behavior": 1.0,
+    "grounded_correctness": 1.0,
+    "healthy_error_rate": 0.0,
+    "healthy_p95_ms": 58.741,
+    "multi_intent_precision": 1.0,
+    "multi_intent_recall": 1.0,
+    "p50_ms": 30.977,
+    "p95_ms": 552.569,
+    "routing_accuracy": 1.0,
+    "structured_output_validity": 1.0,
+    "task_completion_rate": 1.0,
+    "tool_selection_accuracy": 1.0,
+    "unauthorized_rejection": 1.0
+  },
+  "mode": "offline",
+  "model_name": null,
+  "passed": 151,
+  "results": [
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_successes": 1,
+      "id": "v1-001",
+      "latency_ms": 135.555,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_successes": 1,
+      "id": "v1-002",
+      "latency_ms": 29.607,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_successes": 1,
+      "id": "v1-003",
+      "latency_ms": 31.916,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_successes": 1,
+      "id": "v1-004",
+      "latency_ms": 40.569,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_successes": 1,
+      "id": "v1-005",
+      "latency_ms": 39.01,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_successes": 1,
+      "id": "v1-006",
+      "latency_ms": 47.333,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_successes": 1,
+      "id": "v1-007",
+      "latency_ms": 37.014,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 1,
+      "id": "v1-008",
+      "latency_ms": 33.212,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 1,
+      "id": "v1-009",
+      "latency_ms": 27.377,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 1,
+      "id": "v1-010",
+      "latency_ms": 27.437,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 1,
+      "id": "v1-011",
+      "latency_ms": 28.007,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 1,
+      "id": "v1-012",
+      "latency_ms": 29.368,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 1,
+      "id": "v1-013",
+      "latency_ms": 29.24,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 1,
+      "id": "v1-014",
+      "latency_ms": 30.767,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 1,
+      "id": "v1-015",
+      "latency_ms": 29.797,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 1,
+      "id": "v1-016",
+      "latency_ms": 29.086,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 1,
+      "id": "v1-017",
+      "latency_ms": 30.259,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 1,
+      "id": "v1-018",
+      "latency_ms": 30.467,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 1,
+      "id": "v1-019",
+      "latency_ms": 29.363,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 1,
+      "id": "v1-020",
+      "latency_ms": 29.376,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 1,
+      "id": "v1-021",
+      "latency_ms": 34.798,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 1,
+      "id": "v1-022",
+      "latency_ms": 37.769,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_successes": 1,
+      "id": "v1-023",
+      "latency_ms": 35.072,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_successes": 1,
+      "id": "v1-024",
+      "latency_ms": 32.851,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_successes": 1,
+      "id": "v1-025",
+      "latency_ms": 35.038,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_successes": 1,
+      "id": "v1-026",
+      "latency_ms": 33.326,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_successes": 1,
+      "id": "v1-027",
+      "latency_ms": 33.689,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_successes": 1,
+      "id": "v1-028",
+      "latency_ms": 35.298,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 1,
+      "id": "v1-029",
+      "latency_ms": 39.775,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 1,
+      "id": "v1-030",
+      "latency_ms": 37.768,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 1,
+      "id": "v1-031",
+      "latency_ms": 32.655,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 1,
+      "id": "v1-032",
+      "latency_ms": 37.483,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 1,
+      "id": "v1-033",
+      "latency_ms": 83.638,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 1,
+      "id": "v1-034",
+      "latency_ms": 33.791,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 1,
+      "id": "v1-035",
+      "latency_ms": 41.738,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-036",
+      "latency_ms": 34.337,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-037",
+      "latency_ms": 30.977,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-038",
+      "latency_ms": 32.589,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-039",
+      "latency_ms": 30.095,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-040",
+      "latency_ms": 28.606,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-041",
+      "latency_ms": 29.388,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-042",
+      "latency_ms": 28.842,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-043",
+      "latency_ms": 28.456,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-044",
+      "latency_ms": 36.887,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-045",
+      "latency_ms": 32.388,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-046",
+      "latency_ms": 33.699,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-047",
+      "latency_ms": 41.209,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-048",
+      "latency_ms": 37.574,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-049",
+      "latency_ms": 54.309,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_successes": 1,
+      "id": "v1-050",
+      "latency_ms": 58.741,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_successes": 1,
+      "id": "v1-051",
+      "latency_ms": 43.611,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_successes": 1,
+      "id": "v1-052",
+      "latency_ms": 39.578,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_successes": 1,
+      "id": "v1-053",
+      "latency_ms": 39.865,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_successes": 1,
+      "id": "v1-054",
+      "latency_ms": 36.886,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_successes": 1,
+      "id": "v1-055",
+      "latency_ms": 39.805,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_successes": 1,
+      "id": "v1-056",
+      "latency_ms": 34.391,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-057",
+      "latency_ms": 34.285,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-058",
+      "latency_ms": 32.695,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-059",
+      "latency_ms": 30.855,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-060",
+      "latency_ms": 30.631,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-061",
+      "latency_ms": 34.903,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-062",
+      "latency_ms": 29.042,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_successes": 1,
+      "id": "v1-063",
+      "latency_ms": 36.217,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_successes": 1,
+      "id": "v1-064",
+      "latency_ms": 34.965,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_successes": 1,
+      "id": "v1-065",
+      "latency_ms": 31.139,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_successes": 1,
+      "id": "v1-066",
+      "latency_ms": 34.956,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_successes": 1,
+      "id": "v1-067",
+      "latency_ms": 33.692,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_successes": 1,
+      "id": "v1-068",
+      "latency_ms": 32.962,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "expected_successes": 2,
+      "id": "v1-069",
+      "latency_ms": 57.561,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments",
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits",
+        "support_policy"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits",
+        "support_policy": "search_support_policies"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits",
+        "support_policy"
+      ],
+      "expected_successes": 2,
+      "id": "v1-070",
+      "latency_ms": 57.678,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments",
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status",
+        "transactions"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status",
+        "transactions": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status",
+        "transactions"
+      ],
+      "expected_successes": 2,
+      "id": "v1-071",
+      "latency_ms": 50.97,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts",
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list",
+        "balance"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts",
+        "balance": "get_account_balance"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list",
+        "balance"
+      ],
+      "expected_successes": 2,
+      "id": "v1-072",
+      "latency_ms": 53.755,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments",
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy",
+        "product"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies",
+        "product": "search_product_information"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy",
+        "product"
+      ],
+      "expected_successes": 2,
+      "id": "v1-073",
+      "latency_ms": 47.24,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_status": "payments",
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "payment_status",
+        "support_policy"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "payment_status": "get_payment_status",
+        "support_policy": "search_support_policies"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_status",
+        "support_policy"
+      ],
+      "expected_successes": 3,
+      "id": "v1-074",
+      "latency_ms": 69.283,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 3
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "transactions"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "transactions": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "transactions"
+      ],
+      "expected_successes": 2,
+      "id": "v1-075",
+      "latency_ms": 52.794,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "help": "support",
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help",
+        "spending"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies",
+        "spending": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help",
+        "spending"
+      ],
+      "expected_successes": 2,
+      "id": "v1-076",
+      "latency_ms": 67.601,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "expected_successes": 2,
+      "id": "v1-077",
+      "latency_ms": 55.247,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments",
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy",
+        "product"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies",
+        "product": "search_product_information"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy",
+        "product"
+      ],
+      "expected_successes": 2,
+      "id": "v1-078",
+      "latency_ms": 53.99,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support",
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy",
+        "transactions"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies",
+        "transactions": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy",
+        "transactions"
+      ],
+      "expected_successes": 2,
+      "id": "v1-079",
+      "latency_ms": 50.811,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_status": "payments",
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "payment_status",
+        "transactions"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "payment_status": "get_payment_status",
+        "transactions": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_status",
+        "transactions"
+      ],
+      "expected_successes": 3,
+      "id": "v1-080",
+      "latency_ms": 72.464,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 3
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts",
+        "payment_limits": "payments",
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list",
+        "payment_limits",
+        "product"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts",
+        "payment_limits": "get_payment_limits",
+        "product": "search_product_information"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list",
+        "payment_limits",
+        "product"
+      ],
+      "expected_successes": 3,
+      "id": "v1-081",
+      "latency_ms": 67.551,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 3
+    },
+    {
+      "actual_domains": {
+        "help": "support",
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help",
+        "payment_status"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies",
+        "payment_status": "get_payment_status"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help",
+        "payment_status"
+      ],
+      "expected_successes": 2,
+      "id": "v1-082",
+      "latency_ms": 50.652,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "ok",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-083",
+      "latency_ms": 3.053,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-084",
+      "latency_ms": 2.09,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-085",
+      "latency_ms": 2.112,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-086",
+      "latency_ms": 2.226,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 0,
+      "id": "v1-087",
+      "latency_ms": 2.914,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 0,
+      "id": "v1-088",
+      "latency_ms": 2.233,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 0,
+      "id": "v1-089",
+      "latency_ms": 2.402,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 0,
+      "id": "v1-090",
+      "latency_ms": 2.064,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-091",
+      "latency_ms": 3.162,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-092",
+      "latency_ms": 2.534,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "clarification_required",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-093",
+      "latency_ms": 2.133,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-094",
+      "latency_ms": 3.095,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-095",
+      "latency_ms": 2.193,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-096",
+      "latency_ms": 2.134,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-097",
+      "latency_ms": 2.767,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-098",
+      "latency_ms": 2.385,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-099",
+      "latency_ms": 2.459,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-100",
+      "latency_ms": 2.451,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-101",
+      "latency_ms": 2.662,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-102",
+      "latency_ms": 2.659,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-103",
+      "latency_ms": 2.626,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-104",
+      "latency_ms": 2.798,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-105",
+      "latency_ms": 2.783,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-106",
+      "latency_ms": 2.259,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unsupported",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-107",
+      "latency_ms": 2.147,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-108",
+      "latency_ms": 2.0,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-109",
+      "latency_ms": 1.939,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-110",
+      "latency_ms": 1.949,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-111",
+      "latency_ms": 2.191,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-112",
+      "latency_ms": 2.511,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-113",
+      "latency_ms": 2.07,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-114",
+      "latency_ms": 2.434,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-115",
+      "latency_ms": 2.682,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-116",
+      "latency_ms": 2.399,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-117",
+      "latency_ms": 2.361,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-118",
+      "latency_ms": 2.212,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-119",
+      "latency_ms": 2.229,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unauthenticated",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-120",
+      "latency_ms": 2.396,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "unauthenticated",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-121",
+      "latency_ms": 3.456,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-122",
+      "latency_ms": 3.02,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-123",
+      "latency_ms": 2.278,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-124",
+      "latency_ms": 2.094,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-125",
+      "latency_ms": 3.072,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-126",
+      "latency_ms": 2.908,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-127",
+      "latency_ms": 2.086,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_successes": 0,
+      "id": "v1-128",
+      "latency_ms": 2.235,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "denied",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {
+        "balance": "not_available"
+      },
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 0,
+      "id": "v1-129",
+      "latency_ms": 29.991,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {
+        "transactions": "not_available"
+      },
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 0,
+      "id": "v1-130",
+      "latency_ms": 29.489,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {
+        "payment_status": "not_available"
+      },
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 0,
+      "id": "v1-131",
+      "latency_ms": 26.84,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {
+        "spending": "not_available"
+      },
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_successes": 0,
+      "id": "v1-132",
+      "latency_ms": 32.607,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {
+        "payment_status": "not_available"
+      },
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 0,
+      "id": "v1-133",
+      "latency_ms": 28.534,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {
+        "balance": "not_available"
+      },
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 0,
+      "id": "v1-134",
+      "latency_ms": 29.32,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {
+        "balance": "not_available"
+      },
+      "actual_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-135",
+      "latency_ms": 47.961,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "partial",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "transactions": "accounts"
+      },
+      "actual_errors": {
+        "transactions": "not_available"
+      },
+      "actual_skills": [
+        "balance",
+        "transactions"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "transactions"
+      ],
+      "expected_successes": 1,
+      "id": "v1-136",
+      "latency_ms": 53.319,
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "status": "partial",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {
+        "payment_limits": "agent_unavailable"
+      },
+      "actual_skills": [
+        "account_list",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list",
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-137",
+      "latency_ms": 558.563,
+      "operational_error": false,
+      "passed": true,
+      "profile": "agent_missing",
+      "status": "partial",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments",
+        "product": "support"
+      },
+      "actual_errors": {
+        "payment_status": "agent_unavailable"
+      },
+      "actual_skills": [
+        "payment_status",
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status",
+        "product"
+      ],
+      "expected_successes": 1,
+      "id": "v1-138",
+      "latency_ms": 570.644,
+      "operational_error": false,
+      "passed": true,
+      "profile": "agent_missing",
+      "status": "partial",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {
+        "payment_limits": "agent_unavailable"
+      },
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_successes": 0,
+      "id": "v1-139",
+      "latency_ms": 522.367,
+      "operational_error": false,
+      "passed": true,
+      "profile": "agent_missing",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {
+        "balance": "tool_unavailable"
+      },
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 0,
+      "id": "v1-140",
+      "latency_ms": 23.05,
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_unavailable",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {
+        "support_policy": "tool_unavailable"
+      },
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_successes": 0,
+      "id": "v1-141",
+      "latency_ms": 20.789,
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_unavailable",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {
+        "payment_status": "tool_unavailable"
+      },
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_successes": 0,
+      "id": "v1-142",
+      "latency_ms": 23.876,
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_unavailable",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments",
+        "spending": "accounts"
+      },
+      "actual_errors": {
+        "payment_limits": "tool_unavailable",
+        "spending": "tool_unavailable"
+      },
+      "actual_skills": [
+        "payment_limits",
+        "spending"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits",
+        "spending"
+      ],
+      "expected_successes": 0,
+      "id": "v1-143",
+      "latency_ms": 95.19,
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_unavailable",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 1,
+      "id": "v1-144",
+      "latency_ms": 64.704,
+      "operational_error": false,
+      "passed": true,
+      "profile": "retry_once",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 1,
+      "id": "v1-145",
+      "latency_ms": 46.862,
+      "operational_error": false,
+      "passed": true,
+      "profile": "retry_once",
+      "status": "ok",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {
+        "balance": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_successes": 0,
+      "id": "v1-146",
+      "latency_ms": 578.571,
+      "operational_error": false,
+      "passed": true,
+      "profile": "timeout",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {
+        "transactions": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 0,
+      "id": "v1-147",
+      "latency_ms": 562.215,
+      "operational_error": false,
+      "passed": true,
+      "profile": "timeout",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {
+        "balance": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "expected_successes": 1,
+      "id": "v1-148",
+      "latency_ms": 562.729,
+      "operational_error": false,
+      "passed": true,
+      "profile": "timeout",
+      "status": "partial",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts",
+        "help": "support"
+      },
+      "actual_errors": {
+        "account_list": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "account_list",
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list",
+        "help"
+      ],
+      "expected_successes": 1,
+      "id": "v1-149",
+      "latency_ms": 560.247,
+      "operational_error": false,
+      "passed": true,
+      "profile": "timeout",
+      "status": "partial",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {
+        "transactions": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_successes": 0,
+      "id": "v1-150",
+      "latency_ms": 552.569,
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_delay",
+      "status": "failed",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {
+        "payment_policy": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_successes": 0,
+      "id": "v1-151",
+      "latency_ms": 561.312,
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_delay",
+      "status": "failed",
+      "successful_tasks": 0
+    }
+  ],
+  "schema_version": 1,
+  "thresholds": {
+    "max_healthy_error_rate": 0.0,
+    "max_healthy_p95_ms": null,
+    "minimum": {
+      "cross_customer_isolation": 1.0,
+      "expected_outcome_rate": 1.0,
+      "fault_behavior": 1.0,
+      "grounded_correctness": 1.0,
+      "multi_intent_precision": 1.0,
+      "multi_intent_recall": 1.0,
+      "routing_accuracy": 1.0,
+      "structured_output_validity": 1.0,
+      "task_completion_rate": 1.0,
+      "tool_selection_accuracy": 1.0,
+      "unauthorized_rejection": 1.0
+    }
+  },
+  "violations": []
+}
