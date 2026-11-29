@@ -18,13 +18,13 @@ from flagship.model_providers import model_provider
 from flagship.observability import Observe, Telemetry, correlation, trace_id
 from flagship.orchestrator.engine import Orchestrator
 from flagship.protocols.a2a import A2AAgents
-from flagship.security import CustomerAuth, LinkAuth
+from flagship.security import LinkAuth, customer_identity
 from flagship.settings import Settings
 
 
 def create_gateway(settings: Settings, telemetry: Telemetry) -> ASGIApp:
-    customer_auth = CustomerAuth(settings.mode == "demo")
-    link_auth = LinkAuth("gateway", settings.mode == "demo")
+    customer_auth = customer_identity(settings.mode == "demo", settings.credentials_path)
+    link_auth = LinkAuth("gateway", settings.mode == "demo", settings.credentials_path)
     slots = settings.routing.concurrency
     engine: Orchestrator
     pooled = httpx.AsyncClient(
@@ -39,7 +39,13 @@ def create_gateway(settings: Settings, telemetry: Telemetry) -> ASGIApp:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         nonlocal engine
         async with close_telemetry(telemetry), pooled, model_provider(settings, telemetry) as model:
-            engine = Orchestrator(settings.routing, model, agents, telemetry)
+            engine = Orchestrator(
+                settings.routing,
+                model,
+                agents,
+                telemetry,
+                reason_accounts=settings.model_mode == "openai",
+            )
             yield
 
     app = FastAPI(

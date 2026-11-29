@@ -1,6 +1,10 @@
-"""Scoped MCP SDK sessions and schema validation on the consuming side."""
+"""Scoped MCP sessions, role-safe discovery cache and typed tool results."""
 
 import asyncio
+import time
+from collections import OrderedDict
+from collections.abc import AsyncIterator, Callable, Mapping
+from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from typing import Any
 
@@ -8,6 +12,7 @@ import httpx2
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 from mcp.shared.exceptions import MCPError
+from mcp.types import CallToolRequest, CallToolRequestParams, CallToolResult, Tool
 from pydantic import ValidationError
 
 from flagship.catalog import CAPABILITIES, tool_args
@@ -26,7 +31,7 @@ from flagship.contracts import (
     Work,
 )
 from flagship.observability import Telemetry, outgoing_headers
-from flagship.security import Claims, LinkAuth
+from flagship.security import Binding, Claims, LinkAuth, Subject, outbound
 
 VERSION = "2026-07-28"
 RESULTS: dict[
@@ -40,14 +45,50 @@ RESULTS: dict[
     "search_product_information": Documents,
     "search_support_policies": Documents,
 }
-
-# A ContextVar carries the token into the SDK transport task without mutating the pool's defaults.
+CACHE_SECONDS = 30
+CACHE_SUBJECTS = 256
 _wire_headers: ContextVar[dict[str, str]] = ContextVar("mcp_wire_headers")
 
 
 async def attach_headers(request: httpx2.Request) -> None:
-    # Do not send stale context if this client is used accidentally outside a scoped session.
     request.headers.update(_wire_headers.get())
+    if link := outbound.get():
+        auth, claims = link
+        binding = Binding.http(request.method, request.url.path, request.content)
+        request.headers["authorization"] = f"Bearer {auth.sign(claims, binding)}"
+
+
+class ToolSession:
+    def __init__(
+        self,
+        client: Client,
+        definitions: dict[str, Tool],
+        invalidate: Callable[[], object],
+        telemetry: Telemetry,
+    ) -> None:
+        self.client = client
+        self.definitions = definitions
+        self.invalidate = invalidate
+        self.telemetry = telemetry
+
+    async def invoke(self, name: str, arguments: Mapping[str, Any]) -> Evidence | ToolFailure:
+        if name not in self.definitions:
+            return ToolFailure(error="tool_unavailable")
+        with self.telemetry.span("mcp.invoke", {"mcp.tool": name}):
+            # Use the SDK's typed call with our own result validation. The high-level helper
+            # would implicitly list tools when a new stateless session has an empty schema cache.
+            reply = await self.client.session.send_request(
+                CallToolRequest(params=CallToolRequestParams(name=name, arguments=dict(arguments))),
+                CallToolResult,
+            )
+            payload = reply.structured_content or {}
+            if reply.is_error:
+                failure = ToolFailure.model_validate(payload)
+                if failure.error in ("not_available", "tool_unavailable"):
+                    self.invalidate()
+                self.telemetry.failure(failure.error)
+                return failure
+            return Evidence(tool=name, data=RESULTS[name].model_validate(payload, strict=True))
 
 
 class McpTools:
@@ -64,24 +105,35 @@ class McpTools:
         self.auth = auth
         self.http = http
         self.telemetry = telemetry
+        self.allowed = {item.tool for item in CAPABILITIES.values() if item.domain == domain}
+        self.cache: OrderedDict[Subject, tuple[float, dict[str, Tool]]] = OrderedDict()
+        self.discovery = asyncio.Lock()
 
-    async def use(self, work: Work, identity: Claims) -> Outcome:
-        skill = work.skill
-        capability = CAPABILITIES[skill]
-        if capability.domain != self.domain:
-            return Outcome(skill=skill, agent=self.domain, error="invalid_arguments")
-        if skill == "payment_status" and work.payment_id is None:
-            return Outcome(skill=skill, agent=self.domain, error="invalid_arguments")
-        tool = capability.tool
-        with self.telemetry.span("mcp.client", {"mcp.tool": tool}):
-            claims = Claims(
-                subject=identity.subject,
-                caller=self.domain,
-                audience="mcp",
-                deadline_ms=identity.deadline_ms,
-            )
-            headers = {**outgoing_headers(), "authorization": f"Bearer {self.auth.sign(claims)}"}
-            pointer = _wire_headers.set(headers)
+    async def discover(self, client: Client, subject: Subject) -> dict[str, Tool]:
+        async with self.discovery:
+            cached = self.cache.get(subject)
+            if cached and cached[0] > time.monotonic():
+                self.cache.move_to_end(subject)
+                return cached[1]
+            listing = await client.list_tools()
+            tools = {item.name: item for item in listing.tools if item.name in self.allowed}
+            self.cache[subject] = (time.monotonic() + CACHE_SECONDS, tools)
+            self.cache.move_to_end(subject)
+            if len(self.cache) > CACHE_SUBJECTS:
+                self.cache.popitem(last=False)
+            return tools
+
+    @asynccontextmanager
+    async def session(self, identity: Claims) -> AsyncIterator[ToolSession]:
+        claims = Claims(
+            subject=identity.subject,
+            caller=self.domain,
+            audience="mcp",
+            deadline_ms=identity.deadline_ms,
+        )
+        with self.telemetry.span("mcp.client"):
+            pointer = _wire_headers.set(outgoing_headers())
+            proof = outbound.set((self.auth, claims))
             try:
                 async with (
                     asyncio.timeout(identity.remaining()),
@@ -92,51 +144,56 @@ class McpTools:
                         input_required_max_rounds=0,
                     ) as client,
                 ):
-                    listing = await client.list_tools()
-                    if tool not in {item.name for item in listing.tools}:
-                        return Outcome(skill=skill, agent=self.domain, error="tool_unavailable")
-                    reply = await client.call_tool(tool, tool_args(work))
-                    payload: dict[str, Any] = reply.structured_content or {}
-                    if reply.is_error:
-                        error = payload.get("error")
-                        if error in ("not_available", "invalid_arguments"):
-                            failure = ToolFailure.model_validate(payload)
-                            return Outcome(skill=skill, agent=self.domain, error=failure.error)
-                        return Outcome(skill=skill, agent=self.domain, error="tool_unavailable")
-                    # The SDK wraps union return schemas with a top-level result property.
-                    if set(payload) == {"result"} and isinstance(payload["result"], dict):
-                        payload = payload["result"]
-                    if "error" in payload:
-                        failure = ToolFailure.model_validate(payload)
-                        return Outcome(skill=skill, agent=self.domain, error=failure.error)
-                    data = RESULTS[tool].model_validate(payload, strict=True)
-                    if isinstance(data, Transactions) and skill == "spending":
-                        totals: dict[str, int] = {}
-                        for transaction in data.transactions:
-                            if transaction.amount_cents < 0:
-                                category = transaction.category
-                                totals[category] = (
-                                    totals.get(category, 0) - transaction.amount_cents
-                                )
-                        return Outcome(
-                            skill=skill,
-                            agent=self.domain,
-                            evidence=Evidence(
-                                tool=tool,
-                                data=Spending(
-                                    account=data.account,
-                                    category_cents=totals,
-                                    transactions_considered=len(data.transactions),
-                                ),
-                            ),
-                        )
-                    return Outcome(
-                        skill=skill, agent=self.domain, evidence=Evidence(tool=tool, data=data)
+                    tools = await self.discover(client, claims.subject)
+                    yield ToolSession(
+                        client,
+                        tools,
+                        lambda: self.cache.pop(claims.subject, None),
+                        self.telemetry,
                     )
-            except TimeoutError:
-                self.telemetry.timeouts.labels("mcp_client").inc()
-                return Outcome(skill=skill, agent=self.domain, error="deadline_exceeded")
-            except (MCPError, OSError, httpx2.HTTPError, ExceptionGroup, ValidationError):
-                return Outcome(skill=skill, agent=self.domain, error="tool_unavailable")
             finally:
+                outbound.reset(proof)
                 _wire_headers.reset(pointer)
+
+    async def use(self, work: Work, identity: Claims) -> Outcome:
+        skill = work.skill
+        capability = CAPABILITIES[skill]
+        if (
+            capability.domain != self.domain
+            or skill == "payment_status"
+            and work.payment_id is None
+        ):
+            return Outcome(skill=skill, agent=self.domain, error="invalid_arguments")
+        try:
+            async with self.session(identity) as session:
+                result = await session.invoke(capability.tool, tool_args(work))
+        except TimeoutError as error:
+            self.telemetry.timeouts.labels("mcp_client").inc()
+            self.telemetry.failure("deadline_exceeded", error)
+            return Outcome(skill=skill, agent=self.domain, error="deadline_exceeded")
+        except (MCPError, OSError, httpx2.HTTPError, ExceptionGroup, ValidationError) as error:
+            self.telemetry.failure("tool_unavailable", error)
+            return Outcome(skill=skill, agent=self.domain, error="tool_unavailable")
+        if isinstance(result, ToolFailure):
+            return Outcome(skill=skill, agent=self.domain, error=result.error)
+        if isinstance(result.data, Transactions) and skill == "spending":
+            result = spending(result)
+        return Outcome(skill=skill, agent=self.domain, evidence=result)
+
+
+def spending(evidence: Evidence) -> Evidence:
+    data = evidence.data
+    if not isinstance(data, Transactions):
+        raise ValueError("Expected transactions for a spending summary")
+    totals: dict[str, int] = {}
+    for item in data.transactions:
+        if item.amount_cents < 0:
+            totals[item.category] = totals.get(item.category, 0) - item.amount_cents
+    return Evidence(
+        tool=evidence.tool,
+        data=Spending(
+            account=data.account,
+            category_cents=totals,
+            transactions_considered=len(data.transactions),
+        ),
+    )

@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "author": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Author",
+      "type": "string"
+    },
+    "authored_independently": {
+      "title": "Authored Independently",
+      "type": "boolean"
+    },
+    "implementation_ref": {
+      "maxLength": 80,
+      "minLength": 7,
+      "title": "Implementation Ref",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 2,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "validation",
+        "heldout"
+      ],
+      "title": "Split",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "split",
+    "author",
+    "implementation_ref",
+    "authored_independently"
+  ],
+  "title": "DatasetManifest",
+  "type": "object"
+}

@@ -9,6 +9,7 @@ from google.protobuf.struct_pb2 import Value
 
 from flagship.agents.app import make_card
 from flagship.contracts import Outcome, Work
+from flagship.fixtures import PRIMARY_CUSTOMER
 from flagship.observability import Telemetry
 from flagship.protocols.a2a import A2AAgents, validate_outcome
 from flagship.security import LinkAuth
@@ -30,7 +31,9 @@ async def test_rogue_card_cannot_redirect_a_signed_delegation() -> None:
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
         gateway = A2AAgents(settings, LinkAuth("gateway", True), http, Telemetry("gateway"))
-        result = await gateway.exchange(Work(skill="balance"), "accounts", "demo-alex", expiry(), 1)
+        result = await gateway.exchange(
+            Work(skill="balance"), "accounts", PRIMARY_CUSTOMER, expiry(), 1
+        )
         assert result.error == "invalid_agent_response" and result.evidence is None
 
 
@@ -88,7 +91,9 @@ async def test_mismatched_streamed_artifact_triggers_cancel_and_never_reaches_us
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
         gateway = A2AAgents(settings, LinkAuth("gateway", True), http, Telemetry("gateway"))
-        reply = await gateway.exchange(Work(skill="balance"), "accounts", "demo-alex", expiry(), 1)
+        reply = await gateway.exchange(
+            Work(skill="balance"), "accounts", PRIMARY_CUSTOMER, expiry(), 1
+        )
     assert method_calls == ["SendStreamingMessage", "CancelTask"]
     assert (
         reply.error == "invalid_agent_response"

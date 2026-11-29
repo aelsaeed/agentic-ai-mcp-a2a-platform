@@ -1,6 +1,7 @@
 """An in-memory SQLite database with an immutable, fictional fixture."""
 
 import sqlite3
+from threading import Lock
 from typing import cast
 
 from flagship.contracts import (
@@ -14,6 +15,7 @@ from flagship.contracts import (
     ToolFailure,
     Transactions,
 )
+from flagship.fixtures import PRIMARY_CUSTOMER, SECONDARY_CUSTOMER
 from flagship.security import Subject
 
 MISSING = ToolFailure(error="not_available")
@@ -84,7 +86,7 @@ DOCUMENTS = (
     ),
 )
 
-SEED = """
+SEED = f"""
 CREATE TABLE accounts (
     subject TEXT NOT NULL, account_id TEXT NOT NULL, kind TEXT NOT NULL,
     available_cents INTEGER NOT NULL, PRIMARY KEY (subject, account_id)
@@ -107,27 +109,33 @@ CREATE TABLE documents (
     collection TEXT NOT NULL, topic TEXT NOT NULL
 );
 INSERT INTO accounts VALUES
-  ('demo-alex', 'AC-1001', 'checking', 125430), ('demo-alex', 'AC-1002', 'savings', 840000),
-  ('demo-jamie', 'AC-2001', 'checking', 70215), ('demo-jamie', 'AC-2002', 'savings', 420000);
+  ('{PRIMARY_CUSTOMER}', 'AC-1001', 'checking', 125430),
+  ('{PRIMARY_CUSTOMER}', 'AC-1002', 'savings', 840000),
+  ('{SECONDARY_CUSTOMER}', 'AC-2001', 'checking', 70215),
+  ('{SECONDARY_CUSTOMER}', 'AC-2002', 'savings', 420000);
 INSERT INTO transactions VALUES
-  ('demo-alex', 'AC-1001', '2026-11-20', 'Quay Grocer', 'groceries', -4321),
-  ('demo-alex', 'AC-1001', '2026-11-18', 'Tern Transit', 'transport', -250),
-  ('demo-alex', 'AC-1001', '2026-11-17', 'Quay Grocer', 'groceries', -2870),
-  ('demo-alex', 'AC-1001', '2026-11-15', 'Harbor Payroll', 'income', 250000),
-  ('demo-alex', 'AC-1002', '2026-11-01', 'Harbor Interest', 'income', 1500),
-  ('demo-jamie', 'AC-2001', '2026-11-21', 'Island Cafe', 'dining', -2290),
-  ('demo-jamie', 'AC-2001', '2026-11-18', 'Tern Transit', 'transport', -250),
-  ('demo-jamie', 'AC-2002', '2026-11-02', 'Harbor Interest', 'income', 700);
+  ('{PRIMARY_CUSTOMER}', 'AC-1001', '2026-11-20', 'Quay Grocer', 'groceries', -4321),
+  ('{PRIMARY_CUSTOMER}', 'AC-1001', '2026-11-18', 'Tern Transit', 'transport', -250),
+  ('{PRIMARY_CUSTOMER}', 'AC-1001', '2026-11-17', 'Quay Grocer', 'groceries', -2870),
+  ('{PRIMARY_CUSTOMER}', 'AC-1001', '2026-11-15', 'Harbor Payroll', 'income', 250000),
+  ('{PRIMARY_CUSTOMER}', 'AC-1002', '2026-11-01', 'Harbor Interest', 'income', 1500),
+  ('{SECONDARY_CUSTOMER}', 'AC-2001', '2026-11-21', 'Island Cafe', 'dining', -2290),
+  ('{SECONDARY_CUSTOMER}', 'AC-2001', '2026-11-18', 'Tern Transit', 'transport', -250),
+  ('{SECONDARY_CUSTOMER}', 'AC-2002', '2026-11-02', 'Harbor Interest', 'income', 700);
 INSERT INTO payments VALUES
-  ('demo-alex', 'PM-1001', 'pending', 2500), ('demo-alex', 'PM-1002', 'completed', 18000),
-  ('demo-jamie', 'PM-2001', 'failed', 700), ('demo-jamie', 'PM-2002', 'completed', 15000);
-INSERT INTO limits VALUES ('demo-alex', 200000, 80000), ('demo-jamie', 150000, 50000);
+  ('{PRIMARY_CUSTOMER}', 'PM-1001', 'pending', 2500),
+  ('{PRIMARY_CUSTOMER}', 'PM-1002', 'completed', 18000),
+  ('{SECONDARY_CUSTOMER}', 'PM-2001', 'failed', 700),
+  ('{SECONDARY_CUSTOMER}', 'PM-2002', 'completed', 15000);
+INSERT INTO limits VALUES
+  ('{PRIMARY_CUSTOMER}', 200000, 80000), ('{SECONDARY_CUSTOMER}', 150000, 50000);
 """
 
 
 class Store:
     def __init__(self) -> None:
-        self.db = sqlite3.connect(":memory:")
+        self.db = sqlite3.connect(":memory:", check_same_thread=False)
+        self.db_lock = Lock()
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.executescript(SEED)
@@ -136,7 +144,9 @@ class Store:
         self.db.execute("PRAGMA query_only = ON")
 
     def select(self, sql: str, *params: str | int) -> list[sqlite3.Row]:
-        return self.db.execute(sql, params).fetchall()
+        # Serialize both execution and consumption of the shared prepared-statement cache.
+        with self.db_lock:
+            return self.db.execute(sql, params).fetchall()
 
     @staticmethod
     def account(row: sqlite3.Row) -> Account:

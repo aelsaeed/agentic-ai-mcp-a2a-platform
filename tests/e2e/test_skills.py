@@ -4,6 +4,7 @@ import httpx
 import httpx2
 
 from flagship.contracts import Work
+from flagship.fixtures import PRIMARY_CUSTOMER
 from flagship.mcp_server.store import Store
 from flagship.observability import Telemetry
 from flagship.protocols.mcp import McpTools
@@ -69,7 +70,7 @@ async def test_agent_mcp_client_rejects_wrong_domain_and_missing_payment_id() ->
             Telemetry("test"),
         )
         claims = Claims(
-            subject="demo-alex",
+            subject=PRIMARY_CUSTOMER,
             caller="gateway",
             audience="payments",
             deadline_ms=int(time.time() * 1000) + 1000,

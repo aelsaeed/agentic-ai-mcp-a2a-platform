@@ -1,0 +1,186 @@
+{
+  "$defs": {
+    "Expected": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "default": 1,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "enum": [
+                "not_available",
+                "invalid_arguments",
+                "tool_unavailable",
+                "agent_unavailable",
+                "deadline_exceeded",
+                "model_error",
+                "invalid_agent_response",
+                "overloaded",
+                "canceled",
+                "clarification_required",
+                "unsupported"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "facts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Facts",
+          "type": "object"
+        },
+        "tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool"
+        }
+      },
+      "title": "Expected",
+      "type": "object"
+    },
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "enum": [
+        "routing",
+        "multi",
+        "ambiguity",
+        "unsupported",
+        "adversarial",
+        "isolation",
+        "fault",
+        "negation"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "layer": {
+      "default": "interpretation",
+      "enum": [
+        "data",
+        "interpretation"
+      ],
+      "title": "Layer",
+      "type": "string"
+    },
+    "outcomes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Expected"
+      },
+      "propertyNames": {
+        "enum": [
+          "account_list",
+          "balance",
+          "transactions",
+          "spending",
+          "payment_status",
+          "payment_limits",
+          "payment_policy",
+          "product",
+          "support_policy",
+          "help"
+        ]
+      },
+      "title": "Outcomes",
+      "type": "object"
+    },
+    "profile": {
+      "default": "healthy",
+      "enum": [
+        "healthy",
+        "agent_missing",
+        "mcp_unavailable",
+        "retry_once",
+        "timeout",
+        "mcp_delay"
+      ],
+      "title": "Profile",
+      "type": "string"
+    },
+    "prompt": {
+      "title": "Prompt",
+      "type": "string"
+    },
+    "skills": {
+      "items": {
+        "enum": [
+          "account_list",
+          "balance",
+          "transactions",
+          "spending",
+          "payment_status",
+          "payment_limits",
+          "payment_policy",
+          "product",
+          "support_policy",
+          "help"
+        ],
+        "type": "string"
+      },
+      "title": "Skills",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "partial",
+        "failed",
+        "denied",
+        "unsupported",
+        "clarification_required",
+        "unauthenticated"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "subject": {
+      "default": "demo-alex",
+      "title": "Subject",
+      "type": "string"
+    },
+    "timeout_ms": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timeout Ms"
+    }
+  },
+  "required": [
+    "id",
+    "category",
+    "prompt",
+    "status"
+  ],
+  "title": "Case",
+  "type": "object"
+}

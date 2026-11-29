@@ -9,14 +9,22 @@ from urllib.parse import urlsplit
 import uvicorn
 from starlette.types import ASGIApp
 
+from flagship.http import OperationalAccess
 from flagship.observability import Telemetry
-from flagship.security import Service
+from flagship.security import Service, credentials
 from flagship.settings import Settings
 
 ROLES: tuple[Service, ...] = ("mcp", "accounts", "payments", "support", "gateway")
 
 
 def service(role: Service, settings: Settings, telemetry: Telemetry) -> ASGIApp:
+    app = build_service(role, settings, telemetry)
+    if settings.mode == "secured":
+        return OperationalAccess(app, credentials(role, settings.credentials_path).ops_digest)
+    return app
+
+
+def build_service(role: Service, settings: Settings, telemetry: Telemetry) -> ASGIApp:
     if role == "gateway":
         from flagship.orchestrator.app import create_gateway
 
@@ -41,6 +49,7 @@ def config(app: ASGIApp, host: str = "127.0.0.1", port: int = 0) -> uvicorn.Conf
         lifespan="on",
         timeout_graceful_shutdown=3,
         server_header=False,
+        proxy_headers=False,
     )
 
 

@@ -20,7 +20,7 @@ from flagship.catalog import CAPABILITIES
 from flagship.contracts import Domain, Outcome, Spending, Work
 from flagship.observability import Telemetry, outgoing_headers
 from flagship.protocols.mcp import RESULTS
-from flagship.security import Claims, LinkAuth, Subject
+from flagship.security import Binding, Claims, LinkAuth, Subject, outbound
 from flagship.settings import Settings
 
 TRANSIENT = {502, 503, 504}
@@ -61,14 +61,20 @@ async def discover(http: httpx.AsyncClient, url: str) -> tuple[a2a.AgentCard, st
     return card, endpoint
 
 
-def call_context(auth: LinkAuth, claims: Claims) -> ClientCallContext:
+def call_context() -> ClientCallContext:
     return ClientCallContext(
         service_parameters={
             **outgoing_headers(),
             "A2A-Version": VERSION,
-            "authorization": f"Bearer {auth.sign(claims)}",
         }
     )
+
+
+async def attach_proof(request: httpx.Request) -> None:
+    if request.method == "POST" and request.url.path == RPC_PATH and (link := outbound.get()):
+        auth, claims = link
+        binding = Binding.http(request.method, request.url.path, request.content)
+        request.headers["authorization"] = f"Bearer {auth.sign(claims, binding)}"
 
 
 def retryable(error: A2AError) -> bool:
@@ -108,6 +114,8 @@ class A2AAgents:
         self.settings = settings
         self.auth = auth
         self.http = http
+        if attach_proof not in self.http.event_hooks["request"]:
+            self.http.event_hooks["request"].append(attach_proof)
         self.telemetry = telemetry
         self.cards: dict[Domain, tuple[float, a2a.AgentCard, str]] = {}
         self.discover_locks = {
@@ -136,6 +144,7 @@ class A2AAgents:
         result: Outcome | None = None
         transport: JsonRpcTransport | None = None
         claims = Claims(subject=subject, caller="gateway", audience=domain, deadline_ms=deadline_ms)
+        pointer = outbound.set((self.auth, claims))
         with self.telemetry.span("a2a.delegate", {"agent": domain, "agent.skill": work.skill}):
             try:
                 async with asyncio.timeout(attempt_s):
@@ -146,7 +155,7 @@ class A2AAgents:
                     request = a2a.SendMessageRequest(message=work_message(work))
                     stream = transport.send_message_streaming(
                         request,
-                        context=call_context(self.auth, claims),
+                        context=call_context(),
                     )
                     async with aclosing(stream):
                         async for event in stream:
@@ -210,8 +219,11 @@ class A2AAgents:
             except (ValidationError, ValueError):
                 return Outcome(skill=work.skill, agent=domain, error="invalid_agent_response")
             finally:
-                if transport and task_id and state not in TERMINAL:
-                    await self.cancel(transport, task_id, claims)
+                try:
+                    if transport and task_id and state not in TERMINAL:
+                        await self.cancel(transport, task_id, claims)
+                finally:
+                    outbound.reset(pointer)
 
     async def cancel(self, transport: JsonRpcTransport, task_id: str, claims: Claims) -> None:
         cleanup = min(claims.remaining(), self.settings.routing.cancel_ms / 1000)
@@ -221,7 +233,7 @@ class A2AAgents:
             async with asyncio.timeout(cleanup):
                 await transport.cancel_task(
                     a2a.CancelTaskRequest(id=task_id),
-                    context=call_context(self.auth, claims),
+                    context=call_context(),
                 )
         except (A2AClientError, A2AError, TimeoutError):
             self.telemetry.event("cancel_unconfirmed")

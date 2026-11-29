@@ -2,12 +2,13 @@
 
 import ipaddress
 import os
+from pathlib import Path
 from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, model_validator
 
-from flagship.contracts import Domain
+from flagship.contracts import MAX_DEADLINE_MS, Domain
 
 DOMAINS: tuple[Domain, ...] = ("accounts", "payments", "support")
 DEFAULT_URLS: dict[str, str] = {
@@ -23,8 +24,8 @@ class RoutingPolicy(BaseModel):
     model_config = {"extra": "forbid", "frozen": True}
     enabled_domains: list[Domain] = Field(default_factory=lambda: list(DOMAINS))
     max_skills: Annotated[int, Field(ge=1, le=8)] = 5
-    default_timeout_ms: Annotated[int, Field(ge=150, le=15000)] = 3500
-    attempt_ms: Annotated[int, Field(ge=75, le=10000)] = 1100
+    default_timeout_ms: Annotated[int, Field(ge=150, le=MAX_DEADLINE_MS)] = 3500
+    attempt_ms: Annotated[int, Field(ge=75, le=MAX_DEADLINE_MS - 20)] = 1100
     cancel_ms: Annotated[int, Field(ge=20, le=500)] = 100
     connect_ms: Annotated[int, Field(ge=20, le=2000)] = 250
     retry_base_ms: Annotated[int, Field(ge=1, le=200)] = 25
@@ -71,7 +72,9 @@ class Settings(BaseModel):
     model_mode: Literal["offline", "openai"] = "offline"
     model_url: str = "http://127.0.0.1:11434/v1"
     model_name: str = "local-model"
-    mode: Literal["demo", "secured"] = "demo"
+    model_format: Literal["json_schema", "json_object"] = "json_schema"
+    mode: Literal["demo", "secured"] = "secured"
+    credentials_path: Path | None = None
     faults: bool = False
     fault_delay_ms: Annotated[int, Field(ge=0, le=10000)] = 0
     fault_target: Literal["", "accounts", "payments", "support", "mcp"] = ""
@@ -92,7 +95,7 @@ class Settings(BaseModel):
         return self
 
     @classmethod
-    def from_env(cls) -> Self:
+    def from_env(cls, mode: Literal["demo", "secured"] | None = None) -> Self:
         return cls.model_validate(
             {
                 "urls": {
@@ -103,7 +106,9 @@ class Settings(BaseModel):
                 "model_mode": os.getenv("FLAGSHIP_MODEL_MODE", "offline"),
                 "model_url": os.getenv("FLAGSHIP_MODEL_URL", "http://127.0.0.1:11434/v1"),
                 "model_name": os.getenv("FLAGSHIP_MODEL_NAME", "local-model"),
-                "mode": os.getenv("FLAGSHIP_MODE", "demo"),
+                "model_format": os.getenv("FLAGSHIP_MODEL_FORMAT", "json_schema"),
+                "mode": mode or os.getenv("FLAGSHIP_MODE", "secured"),
+                "credentials_path": os.getenv("FLAGSHIP_CREDENTIALS") or None,
                 "faults": os.getenv("FLAGSHIP_FAULTS") == "1",
                 "fault_target": os.getenv("FLAGSHIP_FAULT_TARGET", ""),
                 "fault_kind": os.getenv("FLAGSHIP_FAULT_KIND", ""),

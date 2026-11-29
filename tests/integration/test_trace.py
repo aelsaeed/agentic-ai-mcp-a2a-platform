@@ -24,13 +24,14 @@ async def test_trace_crosses_all_services_with_parent_links_and_correlation_head
             headers={
                 "authorization": "Bearer demo-alex",
                 "x-correlation-id": request_id,
+                "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
             },
             json={"prompt": "Balance, payment limits, and Harbor Savings"},
         )
         answer = Answer.model_validate(reply.json())
         assert answer.status == "ok"
         assert reply.headers["x-trace-id"] == answer.trace_id
-        assert reply.headers["x-correlation-id"] == answer.correlation_id == request_id
+        assert reply.headers["x-correlation-id"] == answer.correlation_id != request_id
         for telemetry in services_telemetry.values():
             await asyncio.to_thread(telemetry.provider.force_flush)
         spans = [
@@ -40,7 +41,9 @@ async def test_trace_crosses_all_services_with_parent_links_and_correlation_head
         ]
         assert {span.resource.attributes["service.name"] for span in spans} == set(ROLES)
         by_id = {span.context.span_id: span for span in spans}
-        assert [span.name for span in spans if span.parent is None] == ["gateway.ask"]
+        root = next(span for span in spans if span.parent is None)
+        assert root.name == "gateway.ask"
+        assert len(root.links) == 1 and root.links[0].context.trace_id == int("1" * 32, 16)
         for span in spans:
             if span.name == "a2a.rpc":
                 assert by_id[span.parent.span_id].name == "a2a.delegate"

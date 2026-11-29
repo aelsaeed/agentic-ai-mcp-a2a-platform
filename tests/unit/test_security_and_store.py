@@ -1,87 +1,69 @@
-import secrets
 import sqlite3
-import time
+from pathlib import Path
 
+import jwt
 import pytest
 from a2a.server.context import ServerCallContext
 from a2a.server.routes.common import StarletteUser
 from a2a.types import a2a_pb2 as a2a
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from starlette.authentication import SimpleUser
 
 from flagship.agents.tasks import BoundedTaskStore
+from flagship.fixtures import PRIMARY_CUSTOMER, SECONDARY_CUSTOMER
 from flagship.mcp_server.store import Store
-from flagship.security import Claims, CustomerAuth, LinkAuth
-from flagship.settings import DOMAINS
+from flagship.security import JwtIdentity, LinkAuth, ReplayWindow, generate_credentials
 
 
-def test_secured_keys_are_required_distinct_and_link_scoped(monkeypatch) -> None:
-    for domain in DOMAINS:
-        for pair in (("gateway", domain), (domain, "mcp")):
-            name = "FLAGSHIP_KEY_" + "_".join(pair).upper()
-            monkeypatch.delenv(name, raising=False)
-    with pytest.raises(ValueError, match="FLAGSHIP_KEY"):
+def test_secured_settings_require_correct_role_file(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="requires"):
         LinkAuth("gateway", demo=False)
-    for domain in DOMAINS:
-        for pair in (("gateway", domain), (domain, "mcp")):
-            name = "FLAGSHIP_KEY_" + "_".join(pair).upper()
-            monkeypatch.setenv(name, secrets.token_urlsafe(32))
-    auth = LinkAuth("gateway", False)
-    server = LinkAuth("accounts", False)
-    deadline = int(time.time() * 1000) + 3000
-    claims = Claims(
-        subject="demo-alex", caller="gateway", audience="accounts", deadline_ms=deadline
-    )
-    valid = "Bearer " + auth.sign(claims)
-    assert server.verify(valid, "accounts") == claims
-    assert server.verify(valid, "payments") is None
-    payload, signature = valid.split(".")
+    root = tmp_path / "credentials"
+    generate_credentials(root)
+    with pytest.raises(ValueError, match="match the service"):
+        LinkAuth("gateway", False, root / "accounts.json")
+    with pytest.raises(FileExistsError):
+        generate_credentials(root)
+
+
+def test_customer_jwt_accepts_opaque_subject_only_for_issuer_audience() -> None:
+    private = Ed25519PrivateKey.generate()
+    public = private.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    verifier = JwtIdentity(public.decode(), "synthetic-idp", "harbor", "EdDSA")
+    payload = {"iss": "synthetic-idp", "aud": "harbor", "sub": "customer_42", "exp": 2000000000}
     assert (
-        server.verify(
-            payload + "." + ("X" if signature[0] != "X" else "Y") + signature[1:], "accounts"
-        )
-        is None
+        verifier.authenticate("Bearer " + jwt.encode(payload, private, algorithm="EdDSA"))
+        == "customer_42"
     )
-    assert server.verify("Bearer invalid-base64.ignored", "accounts") is None
-    for delta in (-9000, 90000):
-        invalid = claims.model_copy(update={"deadline_ms": deadline + delta})
-        assert server.verify("Bearer " + auth.sign(invalid), "accounts") is None
-
-    key = secrets.token_urlsafe(32)
-    monkeypatch.setenv("FLAGSHIP_KEY_GATEWAY_ACCOUNTS", key)
-    monkeypatch.setenv("FLAGSHIP_KEY_ACCOUNTS_MCP", key)
-    with pytest.raises(ValueError, match="distinct"):
-        LinkAuth("accounts", False)
-
-
-def test_customer_credentials_are_exact_and_configured(monkeypatch) -> None:
-    first, second = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
-    monkeypatch.setenv("FLAGSHIP_CUSTOMER_TOKENS", "{}")
-    with pytest.raises(ValueError):
-        CustomerAuth(False)
-    monkeypatch.setenv(
-        "FLAGSHIP_CUSTOMER_TOKENS",
-        f'{{"demo-alex":"{first}","demo-jamie":"{second}"}}',
+    invalid = payload | {"aud": "elsewhere"}
+    assert (
+        verifier.authenticate("Bearer " + jwt.encode(invalid, private, algorithm="EdDSA")) is None
     )
-    auth = CustomerAuth(False)
-    assert auth.authenticate(f"Bearer {first}") == "demo-alex"
-    assert auth.authenticate(f"Bearer {second}") == "demo-jamie"
-    assert auth.authenticate("Bearer demo-alex") is None
-    assert auth.authenticate("Token example") is None
+    assert verifier.authenticate("Token test") is None
+
+
+def test_replay_window_retains_only_unexpired_proofs() -> None:
+    cache = ReplayWindow()
+    assert cache.accept("proof", 105, 100)
+    assert not cache.accept("proof", 105, 104)
+    assert cache.accept("another", 108, 105)
+    assert "proof" not in cache.seen
 
 
 async def test_task_history_evicts_old_terminal_entries_without_removing_active_tasks() -> None:
     store = BoundedTaskStore(capacity=1)
-    alex = ServerCallContext(user=StarletteUser(SimpleUser("demo-alex")))
-    jamie = ServerCallContext(user=StarletteUser(SimpleUser("demo-jamie")))
+    primary = ServerCallContext(user=StarletteUser(SimpleUser(PRIMARY_CUSTOMER)))
+    secondary = ServerCallContext(user=StarletteUser(SimpleUser(SECONDARY_CUSTOMER)))
     completed = a2a.TaskStatus(state=a2a.TaskState.TASK_STATE_COMPLETED)
     working = a2a.TaskStatus(state=a2a.TaskState.TASK_STATE_WORKING)
     for name, status in (("first", completed), ("active", working), ("latest", completed)):
-        await store.save(a2a.Task(id=name, context_id="c", status=status), alex)
-    assert await store.get("first", alex) is None
-    assert await store.get("active", alex) is not None
-    assert await store.get("latest", jamie) is None
-    await store.delete("latest", alex)
-    assert await store.get("latest", alex) is None
+        await store.save(a2a.Task(id=name, context_id="c", status=status), primary)
+    assert await store.get("first", primary) is None
+    assert await store.get("active", primary) is not None
+    assert await store.get("latest", secondary) is None
+    await store.delete("latest", primary)
+    assert await store.get("latest", primary) is None
 
 
 def test_seed_is_query_only_after_setup() -> None:

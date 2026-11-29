@@ -15,7 +15,6 @@ from flagship.contracts import (
     Work,
 )
 from flagship.policies import Decision, bind, guard, offline_intents
-from flagship.security import Subject
 
 EXAMPLES: dict[Skill, str] = {
     "account_list": "Which accounts do I hold?",
@@ -33,11 +32,10 @@ EXAMPLES: dict[Skill, str] = {
 
 def text_work(
     text: str,
-    subject: Subject,
     domain: Domain,
     pending: Skill | None,
 ) -> tuple[Work | None, Decision | None, Skill | None]:
-    if decision := guard(text, subject):
+    if decision := guard(text):
         return None, decision, None
     matches = offline_intents(text)
     if any(CAPABILITIES[skill].domain != domain for skill in matches):

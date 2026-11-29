@@ -2,7 +2,8 @@ from pathlib import Path
 
 import httpx
 
-from flagship.evaluation import execute, load_cases, metrics
+from flagship.evaluation import execute, load_cases
+from flagship.evaluation_metrics import measurements
 
 
 async def test_golden_runner_detects_plausible_but_wrong_fact() -> None:
@@ -37,6 +38,10 @@ async def test_golden_runner_detects_plausible_but_wrong_fact() -> None:
         row = await execute(case, client)
     assert row["checks"]["routing"] and row["checks"]["structured"] and row["checks"]["tools"]
     assert not row["checks"]["grounded"] and not row["passed"]
-    calculated = metrics([row])
-    assert calculated["routing_accuracy"] == 1
-    assert calculated["grounded_correctness"] == calculated["expected_outcome_rate"] == 0
+    calculated = measurements([row])
+    assert calculated["intent_routing_accuracy"].value == 1
+    assert (
+        calculated["evidence_grounding_accuracy"].value
+        == calculated["expected_outcome_rate"].value
+        == 0
+    )

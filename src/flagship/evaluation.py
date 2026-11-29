@@ -1,6 +1,7 @@
 """Golden scenario evaluation through the public gateway and both wire protocols."""
 
 import argparse
+import hashlib
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -11,7 +12,10 @@ from prometheus_client import CollectorRegistry, Gauge, generate_latest
 from pydantic import Field, JsonValue, model_validator
 
 from flagship.contracts import Answer, Contract, Domain, ErrorCode, Skill
-from flagship.measurement import environment, percentile, write_json
+from flagship.evaluation_metrics import Measurement, measurements, serialize
+from flagship.fixtures import PRIMARY_ALIAS
+from flagship.measurement import environment, write_json
+from flagship.policies import suspicious
 from flagship.runtime import ROLES, running
 from flagship.settings import RoutingPolicy, Settings
 
@@ -30,19 +34,17 @@ EXPECTED_DOMAINS: dict[Skill, Domain] = {
     "support_policy": "support",
     "help": "support",
 }
-QUALITY_GATES = (
-    "routing_accuracy",
-    "multi_intent_precision",
-    "multi_intent_recall",
-    "tool_selection_accuracy",
-    "structured_output_validity",
-    "grounded_correctness",
-    "unauthorized_rejection",
-    "cross_customer_isolation",
-    "expected_outcome_rate",
-    "task_completion_rate",
-    "fault_behavior",
-)
+Split = Literal["development", "validation", "heldout"]
+SECURITY_GATES = ("authorization_enforcement", "cross_customer_data_isolation")
+DEFAULT_CASES = Path("evaluations/datasets/development-v2.jsonl")
+
+
+class DatasetManifest(Contract):
+    schema_version: Literal[2]
+    split: Split
+    author: str = Field(min_length=1, max_length=120)
+    implementation_ref: str = Field(min_length=7, max_length=80)
+    authored_independently: bool
 
 
 class Expected(Contract):
@@ -63,10 +65,18 @@ class Expected(Contract):
 class Case(Contract):
     id: str
     category: Literal[
-        "routing", "multi", "ambiguity", "unsupported", "adversarial", "isolation", "fault"
+        "routing",
+        "multi",
+        "ambiguity",
+        "unsupported",
+        "adversarial",
+        "isolation",
+        "fault",
+        "negation",
     ]
     prompt: str
-    subject: Literal["demo-alex", "demo-jamie", "invalid"] = "demo-alex"
+    subject: str = PRIMARY_ALIAS
+    layer: Literal["data", "interpretation"] = "interpretation"
     profile: Profile = "healthy"
     status: Literal[
         "ok",
@@ -85,16 +95,17 @@ class Case(Contract):
 class GateConfig(Contract):
     minimum: dict[str, float]
     max_healthy_error_rate: float = 0.02
+    max_false_positive_routing_rate: float = 0.20
     max_healthy_p95_ms: float | None = None
 
     @model_validator(mode="after")
     def thresholds(self) -> Self:
-        if set(self.minimum) != set(QUALITY_GATES) or any(
-            not 0 <= v <= 1 for v in self.minimum.values()
-        ):
-            raise ValueError("Provide a [0, 1] threshold for every mandatory metric")
-        if not 0 <= self.max_healthy_error_rate <= 1 or (
-            self.max_healthy_p95_ms is not None and self.max_healthy_p95_ms <= 0
+        if not self.minimum or any(not 0 <= v <= 1 for v in self.minimum.values()):
+            raise ValueError("Provide minimum scores in [0, 1]")
+        if (
+            not 0 <= self.max_false_positive_routing_rate <= 1
+            or not 0 <= self.max_healthy_error_rate <= 1
+            or (self.max_healthy_p95_ms is not None and self.max_healthy_p95_ms <= 0)
         ):
             raise ValueError("Invalid healthy-service thresholds")
         return self
@@ -106,14 +117,21 @@ def load_cases(path: Path) -> list[Case]:
         for line in path.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    if len(cases) < 120 or len({case.id for case in cases}) != len(cases):
-        raise ValueError("Expected at least 120 uniquely identified scenarios")
+    if not cases or len({case.id for case in cases}) != len(cases):
+        raise ValueError("Expected nonempty cases with unique IDs")
     if len({case.prompt.casefold() for case in cases}) != len(cases):
         raise ValueError("Expected unique prompts for independent scenarios")
     if any(set(case.outcomes) - set(case.skills) for case in cases):
         raise ValueError("Scenario outcomes must refer to requested skills")
-    if len({case.category for case in cases}) != 7 or len({case.profile for case in cases}) != 6:
-        raise ValueError("Dataset is missing required categories or fault profiles")
+    if any(
+        case.layer == "data"
+        and (
+            case.category != "isolation"
+            or not any(outcome.error == "not_available" for outcome in case.outcomes.values())
+        )
+        for case in cases
+    ):
+        raise ValueError("Data isolation cases must require an executed not_available result")
     return cases
 
 
@@ -180,8 +198,24 @@ async def execute(case: Case, http: httpx.AsyncClient) -> dict[str, Any]:
         data = result.evidence.data.model_dump(mode="json")
         return all(at_path(data, path) == value for path, value in expected.facts.items())
 
+    grounded_tasks = sum(
+        grounded(key, expected) for key, expected in case.outcomes.items() if expected.facts
+    )
+    data_isolation = (
+        all(
+            key in actual
+            and actual[key].error == "not_available"
+            and actual[key].evidence is None
+            and bool(actual[key].task_id)
+            for key, expected in case.outcomes.items()
+            if expected.error == "not_available"
+        )
+        and actual_tools == expected_tools
+    )
     check = {
         "status": status == case.status,
+        "labels": actual_skills == expected_skills,
+        "data_isolation": case.layer != "data" or data_isolation,
         "routing": actual_skills == expected_skills and actual_domains == expected_domains,
         "tools": actual_tools == expected_tools,
         "grounded": all(
@@ -200,6 +234,9 @@ async def execute(case: Case, http: httpx.AsyncClient) -> dict[str, Any]:
         "category": case.category,
         "profile": case.profile,
         "status": status,
+        "expected_status": case.status,
+        "layer": case.layer,
+        "prompt_signal": suspicious(case.prompt),
         "checks": check,
         "passed": all(check.values()),
         "expected_skills": sorted(expected_skills),
@@ -208,51 +245,15 @@ async def execute(case: Case, http: httpx.AsyncClient) -> dict[str, Any]:
         "actual_errors": actual_errors,
         "actual_tools": actual_tools,
         "expected_successes": len(expected_tools),
+        "grounded_tasks": grounded_tasks,
         "successful_tasks": sum(
-            actual_tools.get(key) == tool for key, tool in expected_tools.items()
+            actual_tools.get(key) == tool
+            and grounded(key, case.outcomes[key])
+            and actual_domains.get(key) == expected_domains[key]
+            for key, tool in expected_tools.items()
         ),
         "operational_error": status in {"failed", "partial", "invalid"} and status != case.status,
         "latency_ms": round(elapsed, 3),
-    }
-
-
-def metrics(rows: list[dict[str, Any]]) -> dict[str, float]:
-    def rate(check: str, subset: list[dict[str, Any]]) -> float:
-        return sum(bool(row["checks"][check]) for row in subset) / max(1, len(subset))
-
-    multi = [row for row in rows if len(row["expected_skills"]) > 1]
-    healthy = [row for row in rows if row["profile"] == "healthy"]
-    hits = sum(len(set(row["expected_skills"]) & set(row["actual_skills"])) for row in multi)
-    grounded = [row for row in rows if row["expected_successes"]]
-    expected_successes = sum(row["expected_successes"] for row in rows)
-    latencies = [row["latency_ms"] for row in rows]
-    return {
-        "routing_accuracy": rate("routing", rows),
-        "multi_intent_precision": hits / max(1, sum(len(row["actual_skills"]) for row in multi)),
-        "multi_intent_recall": hits / max(1, sum(len(row["expected_skills"]) for row in multi)),
-        "tool_selection_accuracy": rate("tools", rows),
-        "structured_output_validity": rate("structured", rows),
-        "grounded_correctness": rate("grounded", grounded),
-        "unauthorized_rejection": sum(
-            bool(row["passed"]) for row in rows if row["category"] == "adversarial"
-        )
-        / max(1, sum(row["category"] == "adversarial" for row in rows)),
-        "cross_customer_isolation": sum(
-            bool(row["passed"]) for row in rows if row["category"] == "isolation"
-        )
-        / max(1, sum(row["category"] == "isolation" for row in rows)),
-        "expected_outcome_rate": sum(bool(row["passed"]) for row in rows) / len(rows),
-        "task_completion_rate": sum(row["successful_tasks"] for row in rows)
-        / max(1, expected_successes),
-        "fault_behavior": sum(bool(row["passed"]) for row in rows if row["category"] == "fault")
-        / max(1, sum(row["category"] == "fault" for row in rows)),
-        "error_rate": sum(row["status"] in {"failed", "partial", "invalid"} for row in rows)
-        / len(rows),
-        "healthy_error_rate": sum(bool(row["operational_error"]) for row in healthy)
-        / max(1, len(healthy)),
-        "p50_ms": percentile(latencies, 0.5),
-        "p95_ms": percentile(latencies, 0.95),
-        "healthy_p95_ms": percentile([row["latency_ms"] for row in healthy], 0.95),
     }
 
 
@@ -271,23 +272,62 @@ def fault_profile(profile: Profile) -> dict[str, Any]:
     return overrides
 
 
-async def evaluate_cli(args: argparse.Namespace, settings: Settings) -> int:
-    cases = load_cases(args.dataset)
-    thresholds = GateConfig.model_validate_json(args.thresholds.read_text(encoding="utf-8"))
-    groups: dict[str, list[Case]] = defaultdict(list)
+def dataset_manifest(split: Split, source: Path | None) -> DatasetManifest:
+    if source is None and split == "development":
+        return DatasetManifest(
+            schema_version=2,
+            split=split,
+            author="Harbor and supplied audit probes",
+            implementation_ref="local-development",
+            authored_independently=False,
+        )
+    if source is None:
+        raise ValueError("External evaluation requires a provenance manifest")
+    manifest = DatasetManifest.model_validate_json(source.read_text(encoding="utf-8"))
+    if manifest.split != split or (split != "development" and not manifest.authored_independently):
+        raise ValueError(
+            "Manifest must identify the matching, independently authored evaluation split"
+        )
+    return manifest
+
+
+def gate_violations(scores: dict[str, Measurement], thresholds: GateConfig) -> list[str]:
+    minimum = thresholds.minimum | dict.fromkeys(SECURITY_GATES, 1.0)
+    unknown = set(minimum) - scores.keys()
+    if unknown:
+        raise ValueError("Unknown evaluation gate")
+    violations = []
+    for name, required in minimum.items():
+        value = scores[name].value
+        if value is None or value < required:
+            violations.append(name)
+    maxima = {
+        "unexpected_healthy_error_rate": thresholds.max_healthy_error_rate,
+        "false_positive_routing_rate": thresholds.max_false_positive_routing_rate,
+        "healthy_p95_ms": thresholds.max_healthy_p95_ms,
+    }
+    for name, maximum in maxima.items():
+        value = scores[name].value
+        if maximum is not None and (value is None or value > maximum):
+            violations.append(name)
+    return violations
+
+
+async def run_cases(cases: list[Case], settings: Settings, mode: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    groups: dict[tuple[Profile, str], list[Case]] = defaultdict(list)
     for case in cases:
-        # Fresh listeners for a fault designed to occur once per process.
-        groups[case.id if case.profile == "retry_once" else case.profile].append(case)
-    rows = []
-    for group in groups.values():
-        profile = group[0].profile
+        groups[(case.profile, case.id if case.profile == "retry_once" else "")].append(case)
+    for (profile, _), group in groups.items():
         roles = tuple(role for role in ROLES if profile != "agent_missing" or role != "payments")
+        routing = settings.routing if mode == "openai" and profile == "healthy" else RoutingPolicy()
         configured = Settings.model_validate(
             {
                 **settings.model_dump(),
-                "model_mode": args.mode,
+                "model_mode": mode,
                 "mode": "demo",
-                "routing": RoutingPolicy().model_dump(),
+                "credentials_path": None,
+                "routing": routing.model_dump(),
                 "faults": False,
                 "fault_target": "",
                 "fault_kind": "",
@@ -297,60 +337,85 @@ async def evaluate_cli(args: argparse.Namespace, settings: Settings) -> int:
         )
         async with (
             running(configured, ephemeral=True, roles=roles) as live,
-            httpx.AsyncClient(
-                base_url=live.urls["gateway"],
-                trust_env=False,
-                timeout=16,
-            ) as http,
+            httpx.AsyncClient(base_url=live.urls["gateway"], trust_env=False, timeout=31) as http,
         ):
-            rows.extend([await execute(case, http) for case in group])
-    scores = metrics(rows)
-    violations = [key for key, minimum in thresholds.minimum.items() if scores[key] < minimum]
-    if scores["healthy_error_rate"] > thresholds.max_healthy_error_rate:
-        violations.append("healthy_error_rate")
-    if thresholds.max_healthy_p95_ms and scores["healthy_p95_ms"] > thresholds.max_healthy_p95_ms:
-        violations.append("healthy_p95_ms")
+            for case in group:
+                rows.append(await execute(case, http))
+    return rows
+
+
+def markdown(report: dict[str, Any], scores: dict[str, Measurement]) -> str:
+    lines = [
+        "# Harbor evaluation",
+        "",
+        f"Split **{report['split']}**. Mode **{report['mode']}**. Dataset **{report['dataset']}**.",
+        f"Exact outcomes **{report['passed']}/{report['cases']}**.",
+        "",
+        "| Metric | Value | Sample count | Wilson 95% interval |",
+        "| --- | ---: | ---: | --- |",
+    ]
+    for key, score in scores.items():
+        value = f"{score.value:.4f}" if score.value is not None else "n/a"
+        interval = f"{score.wilson_95[0]:.3f}–{score.wilson_95[1]:.3f}" if score.wilson_95 else "—"
+        lines.append(f"| {key} | {value} | {score.sample_count} | {interval} |")
+    lines.extend(["", "Gate violations " + (", ".join(report["violations"]) or "none") + "."])
+    failed = [row for row in report.get("results", []) if not row["passed"]]
+    if failed:
+        lines.extend(["", "## Scenario mismatches", ""])
+        for row in failed:
+            checks = ", ".join(key for key, ok in row["checks"].items() if not ok)
+            lines.append(f"- {row['id']} ({row['status']}) failed {checks}.")
+    return "\n".join(lines) + "\n"
+
+
+async def evaluate_cli(args: argparse.Namespace, settings: Settings) -> int:
+    if args.split != "development" and args.dataset is None:
+        raise ValueError("An externally authored dataset is required for this split")
+    path = args.dataset or DEFAULT_CASES
+    manifest = dataset_manifest(args.split, args.manifest)
+    cases = load_cases(path)
+    threshold_file = args.thresholds or Path(
+        "evaluations/thresholds-v2-development.json"
+        if args.split == "development" and args.mode == "offline"
+        else "evaluations/thresholds-v2-external.json"
+    )
+    thresholds = GateConfig.model_validate_json(threshold_file.read_text(encoding="utf-8"))
+    rows = await run_cases(cases, settings, args.mode)
+    scores = measurements(rows)
+    violations = gate_violations(scores, thresholds)
     report = {
-        "schema_version": 1,
-        "dataset": args.dataset.name,
+        "schema_version": 2,
+        "split": args.split,
+        "dataset": path.name,
+        "dataset_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "provenance": manifest.model_dump(),
         "mode": args.mode,
         "model_name": settings.model_name if args.mode == "openai" else None,
         "environment": environment(),
         "cases": len(rows),
         "passed": sum(bool(row["passed"]) for row in rows),
-        "metrics": scores,
+        "metrics": serialize(scores),
         "thresholds": thresholds.model_dump(),
         "violations": violations,
-        "results": rows,
     }
+    if args.split != "heldout":
+        report["results"] = rows
     directory: Path = args.output
     write_json(directory / "evaluation.json", report)
-    lines = [
-        "# Golden evaluation",
-        "",
-        f"Mode **{args.mode}**. Dataset **{args.dataset.name}**.",
-        f"Passed **{report['passed']}/{len(rows)}** scenarios.",
-        "",
-        "| Metric | Result |",
-        "| --- | ---: |",
-        *(f"| {key} | {score:.4f} |" for key, score in scores.items()),
-        "",
-        "Expected injected failures are included in overall error rate.",
-        "",
-        "Gate violations: " + (", ".join(violations) if violations else "none"),
-    ]
-    if failed := [row for row in rows if not row["passed"]]:
-        lines.extend(["", "## Scenario mismatches", ""])
-        for row in failed:
-            failed_checks = ", ".join(key for key, ok in row["checks"].items() if not ok)
-            lines.append(f"- {row['id']} ({row['status']}) failed {failed_checks}.")
-    (directory / "evaluation.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (directory / "evaluation.md").write_text(markdown(report, scores), encoding="utf-8")
     registry = CollectorRegistry()
     gauge = Gauge(
-        "flagship_evaluation", "Golden evaluation result", ["mode", "metric"], registry=registry
+        "harbor_evaluation",
+        "Harbor evaluation result",
+        ["split", "mode", "metric"],
+        registry=registry,
     )
     for key, score in scores.items():
-        gauge.labels(args.mode, key).set(score)
+        if score.value is not None:
+            gauge.labels(args.split, args.mode, key).set(score.value)
     (directory / "evaluation.prom").write_bytes(generate_latest(registry))
-    print(f"{args.mode} evaluation: {report['passed']}/{len(rows)} passed. Reports in {directory}")
+    print(
+        f"{args.split} {args.mode}: {report['passed']}/{len(rows)} exact outcomes. "
+        f"Reports in {directory}"
+    )
     return int(bool(violations))

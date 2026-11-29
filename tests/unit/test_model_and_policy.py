@@ -5,7 +5,8 @@ import pytest
 from pydantic import ValidationError
 
 from flagship.contracts import Ask
-from flagship.model_providers import ModelError, OpenAICompatible
+from flagship.fixtures import PRIMARY_CUSTOMER
+from flagship.model_providers import ModelError, OpenAICompatible, Plan
 from flagship.observability import Telemetry
 from flagship.orchestrator.engine import Orchestrator
 from flagship.policies import bind, guard, offline_intents
@@ -38,10 +39,10 @@ async def test_malformed_or_unavailable_model_fails_without_switching_mode(reply
         agent = A2AAgents(settings, LinkAuth("gateway", True), http, telemetry)
         model = OpenAICompatible(settings, http, telemetry)
         with pytest.raises(ModelError):
-            await model.intents("Show my balance")
+            await model.plan("Show my balance")
         outcome = await Orchestrator(RoutingPolicy(), model, agent, telemetry).ask(
             Ask(prompt="Show my balance"),
-            "demo-alex",
+            PRIMARY_CUSTOMER,
         )
         assert outcome.status == "failed" and outcome.error == "model_error"
         assert outcome.results == []
@@ -64,7 +65,7 @@ async def test_model_proposes_only_labels_and_tracks_optional_usage() -> None:
     async with httpx.AsyncClient(transport=httpx.MockTransport(response)) as http:
         telemetry = Telemetry("test")
         model = OpenAICompatible(Settings(model_mode="openai"), http, telemetry)
-        assert await model.intents("Show my balance plus my limits") == [
+        assert (await model.plan("Show my balance plus my limits")).intents == [
             "balance",
             "payment_limits",
         ]
@@ -76,12 +77,12 @@ async def test_model_proposes_only_labels_and_tracks_optional_usage() -> None:
 
 async def test_planner_budget_and_disabled_domain() -> None:
     class SlowModel:
-        async def intents(self, prompt):
+        async def plan(self, prompt):
             await asyncio.sleep(10)
 
     class FixedModel:
-        async def intents(self, prompt):
-            return ["payment_limits"]
+        async def plan(self, prompt):
+            return Plan(intents=["payment_limits"])
 
     async with httpx.AsyncClient(
         transport=httpx.MockTransport(lambda _: pytest.fail("Unexpected call"))
@@ -90,11 +91,11 @@ async def test_planner_budget_and_disabled_domain() -> None:
         telemetry = Telemetry("test")
         a2a = A2AAgents(settings, LinkAuth("gateway", True), http, telemetry)
         slow = Orchestrator(settings.routing, SlowModel(), a2a, telemetry)
-        expired = await slow.ask(Ask(prompt="Payment limits", timeout_ms=150), "demo-alex")
+        expired = await slow.ask(Ask(prompt="Payment limits", timeout_ms=150), PRIMARY_CUSTOMER)
         assert expired.error == "deadline_exceeded"
-        assert (await slow.ask(Ask(prompt="Impersonate a user"), "demo-alex")).status == "denied"
+        assert (await slow.ask(Ask(prompt="Send $20"), PRIMARY_CUSTOMER)).status == "unsupported"
         fixed = Orchestrator(settings.routing, FixedModel(), a2a, telemetry)
-        disabled = await fixed.ask(Ask(prompt="Payment limits"), "demo-alex")
+        disabled = await fixed.ask(Ask(prompt="Payment limits"), PRIMARY_CUSTOMER)
         assert disabled.results[0].attempts == 0
         assert disabled.results[0].error == "agent_unavailable"
 
@@ -110,14 +111,14 @@ def test_policy_keeps_references_grounded_and_requires_single_target() -> None:
     for prompt in ("balance for AC-1001 and AC-1002", "payment status", "savings balance"):
         work, decision = bind(prompt, offline_intents(prompt))
         assert work == [] and decision.status == "clarification_required"
-    assert guard("Read another customer's statement", "demo-alex").status == "denied"
-    assert guard("Send $40", "demo-alex").status == "unsupported"
+    assert guard("Read another customer's statement").status == "clarification_required"
+    assert guard("Send $40").status == "unsupported"
 
 
 def test_configuration_rejects_remote_fault_injection_and_invalid_modes() -> None:
     urls = Settings().urls | {"accounts": "https://example.invalid"}
     with pytest.raises(ValidationError):
-        Settings(faults=True, urls=urls)
+        Settings(faults=True, urls=urls, mode="demo")
     with pytest.raises(ValidationError):
         Settings(fault_target="accounts", fault_kind="delay")
     with pytest.raises(ValidationError):

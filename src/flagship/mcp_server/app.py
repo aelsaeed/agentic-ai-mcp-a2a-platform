@@ -4,14 +4,14 @@ import asyncio
 import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from typing import Any, Literal
+from typing import Any
 from urllib.parse import urlsplit
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.server.transport_security import TransportSecuritySettings
-from mcp.types import CallToolResult, InputRequiredResult, TextContent, Tool
+from mcp.types import CallToolResult, InputRequiredResult, TextContent, Tool, ToolAnnotations
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
@@ -28,12 +28,13 @@ from flagship.contracts import (
     Payment,
     PaymentId,
     PaymentLimits,
+    ToolErrorCode,
     ToolFailure,
     Topic,
     Transactions,
 )
-from flagship.http import LinkBoundary, close_telemetry
-from flagship.mcp_server.store import MISSING, Store
+from flagship.http import BodyLimit, LinkBoundary, close_telemetry
+from flagship.mcp_server.store import Store
 from flagship.observability import Observe, Telemetry, request_context
 from flagship.security import LinkAuth, Subject, identity
 from flagship.settings import Settings
@@ -45,6 +46,15 @@ TOOLS: dict[str, frozenset[str]] = {
     "payments": frozenset({"get_payment_status", "get_payment_limits", "search_support_policies"}),
     "support": frozenset({"search_product_information", "search_support_policies"}),
 }
+
+
+READ_ONLY = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
+
+
+class RejectedTool(ToolError):
+    def __init__(self, code: ToolErrorCode) -> None:
+        super().__init__(code)
+        self.code = code
 
 
 class ScopedServer(MCPServer[None]):
@@ -69,7 +79,7 @@ class ScopedServer(MCPServer[None]):
 
     def reject(
         self,
-        error: Literal["not_available", "invalid_arguments", "tool_unavailable"],
+        error: ToolErrorCode,
     ) -> CallToolResult:
         self.telemetry.event("mcp_tool_rejected", result=error)
         return CallToolResult(
@@ -93,18 +103,26 @@ class ScopedServer(MCPServer[None]):
             return self.reject("invalid_arguments")
         try:
             return await super().call_tool(name, arguments, context)
-        except UnexpectedToolError:
+        except UnexpectedToolError as error:
+            cause = error.__cause__
+            self.telemetry.failure(
+                "tool_unavailable", cause if isinstance(cause, Exception) else error
+            )
             return self.reject("tool_unavailable")
-        except ToolError:
-            return self.reject("invalid_arguments")
+        except ToolError as error:
+            # The SDK wraps tool-body errors with the original exception as its cause.
+            cause = error.__cause__
+            return self.reject(
+                cause.code if isinstance(cause, RejectedTool) else "invalid_arguments"
+            )
 
 
 def create_mcp(settings: Settings, telemetry: Telemetry) -> ASGIApp:
     server = ScopedServer(telemetry)
-    auth = LinkAuth("mcp", settings.mode == "demo")
+    auth = LinkAuth("mcp", settings.mode == "demo", settings.credentials_path)
     store: Store
 
-    async def use[T: Contract](tool: str, read: Callable[[Subject], T]) -> T | ToolFailure:
+    async def use[T: Contract](tool: str, read: Callable[[Subject], T | ToolFailure]) -> T:
         claims = identity.get(None)
         result = "denied"
         start = time.monotonic()
@@ -113,67 +131,80 @@ def create_mcp(settings: Settings, telemetry: Telemetry) -> ASGIApp:
         ) as span:
             try:
                 if claims is None or tool not in TOOLS.get(claims.caller, ()):
-                    return MISSING
+                    raise RejectedTool("not_available")
                 budget = claims.remaining()
                 if budget <= 0:
                     result = "deadline_exceeded"
-                    return MISSING
+                    raise RejectedTool("deadline_exceeded")
                 if settings.fault_target == "mcp" and settings.fault_kind == "delay":
                     await asyncio.sleep(min(settings.fault_delay_ms / 1000, budget))
                     if claims.remaining() <= 0:
                         result = "deadline_exceeded"
-                        return MISSING
-                data = read(claims.subject)
-                result = data.error if isinstance(data, ToolFailure) else "ok"
+                        raise RejectedTool("deadline_exceeded")
+
+                def timed_read() -> T | ToolFailure:
+                    began = time.monotonic()
+                    try:
+                        return read(claims.subject)
+                    finally:
+                        telemetry.sqlite.labels(tool).observe(time.monotonic() - began)
+
+                data = await asyncio.to_thread(timed_read)
+                if isinstance(data, ToolFailure):
+                    result = data.error
+                    raise RejectedTool(data.error)
+                result = "ok"
                 return data
             finally:
                 span.set_attribute("flagship.result", result)
+                if result != "ok":
+                    telemetry.failure(result)
                 telemetry.tool.labels(tool, result).observe(time.monotonic() - start)
                 telemetry.event("mcp_tool", tool=tool, result=result)
 
-    @server.tool()
-    async def get_customer_accounts() -> Accounts | ToolFailure:
+    @server.tool(annotations=READ_ONLY)
+    async def get_customer_accounts() -> Accounts:
         """List synthetic accounts owned by the authenticated customer."""
         return await use("get_customer_accounts", store.accounts)
 
-    @server.tool()
-    async def get_account_balance(account_id: AccountId | None = None) -> Balance | ToolFailure:
+    @server.tool(annotations=READ_ONLY)
+    async def get_account_balance(account_id: AccountId | None = None) -> Balance:
         """Read an owned account's available balance, defaulting to checking."""
         return await use("get_account_balance", lambda sub: store.balance(sub, account_id))
 
-    @server.tool()
+    @server.tool(annotations=READ_ONLY)
     async def get_recent_transactions(
         account_id: AccountId | None = None,
         limit: Limit = 5,
-    ) -> Transactions | ToolFailure:
+    ) -> Transactions:
         """Read up to twenty transactions from an owned account."""
         return await use(
             "get_recent_transactions", lambda sub: store.transactions(sub, account_id, limit)
         )
 
-    @server.tool()
-    async def get_payment_status(payment_id: PaymentId) -> Payment | ToolFailure:
+    @server.tool(annotations=READ_ONLY)
+    async def get_payment_status(payment_id: PaymentId) -> Payment:
         """Read an owned payment's status without changing it."""
         return await use("get_payment_status", lambda sub: store.payment(sub, payment_id))
 
-    @server.tool()
-    async def get_payment_limits() -> PaymentLimits | ToolFailure:
+    @server.tool(annotations=READ_ONLY)
+    async def get_payment_limits() -> PaymentLimits:
         """Read limits for the authenticated synthetic customer."""
         return await use("get_payment_limits", store.limits)
 
-    @server.tool()
-    async def search_product_information(topic: Topic) -> Documents | ToolFailure:
+    @server.tool(annotations=READ_ONLY)
+    async def search_product_information(topic: Topic) -> Documents:
         """Read published fictional product documents for a fixed topic."""
         return await use("search_product_information", lambda _: store.documents("product", topic))
 
-    @server.tool()
-    async def search_support_policies(topic: Topic) -> Documents | ToolFailure:
+    @server.tool(annotations=READ_ONLY)
+    async def search_support_policies(topic: Topic) -> Documents:
         """Read support or payment policy according to the authenticated agent role."""
         collection = "payments" if identity.get().caller == "payments" else "support"
         return await use("search_support_policies", lambda _: store.documents(collection, topic))
 
     async def ready(request: Request) -> Response:
-        ok = store.ready()
+        ok = await asyncio.to_thread(store.ready)
         return JSONResponse({"status": "ready" if ok else "not_ready"}, 200 if ok else 503)
 
     host = urlsplit(settings.urls["mcp"]).netloc
@@ -199,5 +230,7 @@ def create_mcp(settings: Settings, telemetry: Telemetry) -> ASGIApp:
         routes=[*telemetry.routes(), Route("/readyz", ready), *wire.routes],
         lifespan=lifespan,
     )
-    boundary = LinkBoundary(app, auth, "mcp", "/mcp", [host], settings, telemetry)
-    return Observe(boundary, telemetry, {"/mcp": "mcp.rpc"})
+    observed = Observe(app, telemetry, {"/mcp": "mcp.rpc"})
+    return BodyLimit(
+        LinkBoundary(observed, auth, "mcp", "/mcp", [host], settings, telemetry), "/mcp"
+    )

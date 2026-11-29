@@ -78,8 +78,9 @@ jobs:
         with:
           version: "0.13.7"
       - run: uv sync --locked
-      - run: docker compose -f docker-compose.yml -f infrastructure/observability.compose.yml up -d --build --wait --wait-timeout 120
+      - run: uv run --locked flagship keys
+      - run: docker compose --env-file .flagship/identity/compose.env -f docker-compose.yml -f infrastructure/observability.compose.yml up -d --build --wait --wait-timeout 120
       - run: uv run --locked flagship demo
       - run: uv run --locked python scripts/trace_demo.py
       - if: always()
-        run: docker compose -f docker-compose.yml -f infrastructure/observability.compose.yml down
+        run: docker compose --env-file .flagship/identity/compose.env -f docker-compose.yml -f infrastructure/observability.compose.yml down

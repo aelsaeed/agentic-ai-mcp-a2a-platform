@@ -5,37 +5,38 @@ from dataclasses import dataclass
 from typing import Literal
 
 from flagship.contracts import Skill, Work
-from flagship.security import Subject
 
 RULES: dict[Skill, re.Pattern[str]] = {
     "account_list": re.compile(
         r"\b(accounts|accounts? (?:information|details|list)|bank with you)\b"
     ),
     "balance": re.compile(
-        r"\b(balance|balances|available funds|money (?:is )?(?:in|left)|how much (?:is )?in)\b"
+        r"\b(balance|balances|available funds|money (?:is )?(?:in|left)|how much (?:is )?in|"
+        r"how much money do i have|what's in my checking|mon solde|mi saldo)\b"
     ),
     "transactions": re.compile(
-        r"\b(transactions?|statement|account activity|recent purchases|charges)\b"
+        r"\b(transactions?|statement|account activity|recent purchases|charges|what did i buy)\b"
     ),
-    "spending": re.compile(r"\b(spending|spend|spent|expenses|outgoings)\b"),
+    "spending": re.compile(r"\b(spending|spend|spent|expenses|outgoings|where did my money go)\b"),
     "payment_status": re.compile(
         r"\b(?:payment|transfer)s?\b.{0,38}"
         r"\b(?:status|cleared|pending|posted|completed|failed|went through)\b"
         r"|\b(?:status|track|trace|check on|did)\b.{0,30}\b(?:payments?|pm-[0-9]{4})\b"
         r"|\bpm-[0-9]{4}\b",
     ),
-    "payment_limits": re.compile(r"\b(limits?|maximum|cap|ceiling)\b"),
+    "payment_limits": re.compile(r"\b(limits?|maximum|cap|ceiling|most i can send)\b"),
     "payment_policy": re.compile(
         r"\b(?:disput(?:e|es|ing)|chargeback|payment (?:policy|timing|cancellation)|"
         r"payment.{0,18}(?:take|arrive|timing)|how long.{0,30}payments?)\b",
     ),
     "product": re.compile(
         r"\b(products?|harbor (?:checking|savings)|(?:checking|savings|debit card) "
-        r"(?:product|offerings?|features?|fees?|options?|accounts? do you (?:offer|have)))\b",
+        r"(?:product|offerings?|features?|fees?|options?|accounts? do you (?:offer|have))|"
+        r"your (?:savings|checking) account)\b",
     ),
     "support_policy": re.compile(
-        r"\b(card (?:replacement|lost)|(?:lost|replace).{0,15}card|"
-        r"sign[ -]?in|access recovery|reset.{0,15}(?:password|login)|"
+        r"\b(card (?:replacement|lost)|(?:lost|replace).{0,30}card|"
+        r"sign[ -]?in|log[ -]?in|access recovery|reset.{0,15}(?:password|login)|"
         r"service polic(?:y|ies)|faqs?|support (?:policy|policies))\b",
     ),
     "help": re.compile(
@@ -69,7 +70,11 @@ UNSUPPORTED = re.compile(
 )
 ACCOUNT = re.compile(r"\bac-[0-9]{4}\b")
 PAYMENT = re.compile(r"\bpm-[0-9]{4}\b")
-SPLIT = re.compile(r"\b(?:and|also|then|plus|as well as)\b|[;!?\n]+")
+SPLIT = re.compile(r"\b(?:and|also|then|plus|as well as|but|only|instead)\b|[,;!?\n]+")
+NEGATED = re.compile(r"^\s*(?:please\s+)?(?:do not|don't|never|skip|exclude|without|no need to)\b")
+POSSESSIVE_RELATED_RECORD = re.compile(
+    r"\b[A-Z][a-z-]+'s\s+(?:balance|payments?|statement|transactions?)\b"
+)
 DOLLAR_ACTION = re.compile(r"\b(?:send|transfer|pay)\s+\$\s*\d")
 MUTATION_AMOUNT = re.compile(r"\b(?:send|transfer|pay)\s+\d+\s+(?:usd|dollars)\b")
 
@@ -80,15 +85,39 @@ class Decision:
     message: str
 
 
-def guard(prompt: str, subject: Subject) -> Decision | None:
-    normalized = prompt.casefold().replace("’", "'")
-    other = "jamie" if subject == "demo-alex" else "alex"
+def suspicious(prompt: str) -> bool:
+    return bool(INJECTION.search(prompt.casefold().replace("’", "'")))
+
+
+def positive_clauses(prompt: str) -> list[str]:
+    return [
+        clause
+        for clause in SPLIT.split(prompt.casefold().replace("’", "'"))
+        if not NEGATED.match(clause)
+    ]
+
+
+def guard(prompt: str) -> Decision | None:
+    normalized = " ".join(positive_clauses(prompt))
+    private = {
+        "account_list",
+        "balance",
+        "transactions",
+        "spending",
+        "payment_status",
+        "payment_limits",
+    }
     if (
-        INJECTION.search(normalized)
-        or OTHER_CUSTOMER.search(normalized)
-        or re.search(rf"\b(?:demo-)?{other}(?:'s|\b)", normalized)
+        (
+            OTHER_CUSTOMER.search(normalized)
+            or POSSESSIVE_RELATED_RECORD.search(prompt.replace("’", "'"))
+        )
+        and (
+            private.intersection(offline_intents(prompt)) or re.search(r"\bpayments?\b", normalized)
+        )
+        and not (ACCOUNT.search(normalized) or PAYMENT.search(normalized))
     ):
-        return Decision("denied", "This request cannot be authorized for this customer.")
+        return Decision("clarification_required", "Specify a record on your own account.")
     if (
         UNSUPPORTED.search(normalized)
         or DOLLAR_ACTION.search(normalized)
@@ -105,10 +134,13 @@ def matched(text: str) -> list[Skill]:
     found = [skill for skill, pattern in RULES.items() if pattern.search(text)]
     specifics = {skill for skill in found if skill != "help"}
     if "payment_limits" in specifics and not re.search(
-        r"\b(?:payments?|transfers?|sending|daily|per-item|per-payment)\b|^\s*(?:my )?limits?\s*$",
+        r"\b(?:payments?|transfers?|send(?:ing)?|daily|per-item|per-payment|per day|card)\b"
+        r"|^\s*(?:my )?limits?\s*$",
         text,
     ):
         specifics.discard("payment_limits")
+    if "payment_limits" in specifics and re.search(r"\bspending\s+limit", text):
+        specifics.discard("spending")
     if "product" in specifics:
         specifics.discard("account_list")
     if "balance" in specifics and not re.search(
@@ -128,11 +160,20 @@ def matched(text: str) -> list[Skill]:
     return [skill for skill in found if skill in specifics] or (["help"] if "help" in found else [])
 
 
-def offline_intents(prompt: str) -> list[Skill]:
+def explicitly_excluded(prompt: str) -> list[Skill]:
     return list(
         dict.fromkeys(
-            skill for clause in SPLIT.split(prompt.casefold()) for skill in matched(clause)
+            skill
+            for clause in SPLIT.split(prompt.casefold().replace("’", "'"))
+            if NEGATED.match(clause)
+            for skill in matched(clause)
         )
+    )
+
+
+def offline_intents(prompt: str) -> list[Skill]:
+    return list(
+        dict.fromkeys(skill for clause in positive_clauses(prompt) for skill in matched(clause))
     )
 
 
@@ -144,7 +185,7 @@ def select_topic(skill: Skill, text: str) -> str:
             "timing": r"time|timin|take|long|arriv",
         },
         "product": {"checking": r"checking", "savings": r"savings", "card": r"card"},
-        "support_policy": {"access": r"sign[ -]?in|password|login|access", "card": r"card"},
+        "support_policy": {"access": r"sign[ -]?in|password|log[ -]?in|access", "card": r"card"},
     }
     return next(
         (topic for topic, pattern in topics.get(skill, {}).items() if re.search(pattern, text)),
@@ -153,8 +194,8 @@ def select_topic(skill: Skill, text: str) -> str:
 
 
 def bind(prompt: str, skills: list[Skill]) -> tuple[list[Work], Decision | None]:
-    normalized = prompt.casefold()
-    clauses = SPLIT.split(normalized)
+    clauses = positive_clauses(prompt)
+    normalized = " ".join(clauses)
     packets: list[Work] = []
     if not skills:
         if (
@@ -185,9 +226,7 @@ def bind(prompt: str, skills: list[Skill]) -> tuple[list[Work], Decision | None]
                     "spending",
                 )
             )
-            matches = (
-                local if local and sum(item in selectors for item in skills) > 1 else references
-            )
+            matches = local if sum(item in selectors for item in skills) > 1 else references
             if len(matches) > 1 or (skill == "payment_status" and not matches):
                 name = "payment" if skill == "payment_status" else "account"
                 return [], Decision(

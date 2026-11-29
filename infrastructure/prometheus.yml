@@ -3,6 +3,8 @@ global:
 
 scrape_configs:
   - job_name: flagship
+    authorization:
+      credentials_file: /run/harbor/metrics.token
     static_configs:
       - targets: [gateway:8090]
         labels: {service: gateway}

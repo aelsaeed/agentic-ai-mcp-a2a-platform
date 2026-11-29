@@ -7,12 +7,22 @@ x-service-urls: &service-urls
   FLAGSHIP_SUPPORT_URL: http://support:8093
   FLAGSHIP_MCP_URL: http://mcp:8094
   FLAGSHIP_ROUTING: ${FLAGSHIP_ROUTING:-}
+  FLAGSHIP_MODE: secured
+  FLAGSHIP_CREDENTIALS: /run/harbor/credentials.json
+
+x-model: &model
+  FLAGSHIP_MODEL_MODE: ${FLAGSHIP_MODEL_MODE:-offline}
+  FLAGSHIP_MODEL_URL: ${FLAGSHIP_MODEL_URL:-http://host.docker.internal:11434/v1}
+  FLAGSHIP_MODEL_NAME: ${FLAGSHIP_MODEL_NAME:-local-model}
+  FLAGSHIP_MODEL_FORMAT: ${FLAGSHIP_MODEL_FORMAT:-json_schema}
+  FLAGSHIP_MODEL_API_KEY: ${FLAGSHIP_MODEL_API_KEY:-}
 
 x-runtime: &runtime
   image: flagship-reference:local
   pull_policy: never
   read_only: true
   cap_drop: [ALL]
+  user: "${HARBOR_UID:-10001}:${HARBOR_GID:-10001}"
   security_opt: [no-new-privileges:true]
   tmpfs: [/tmp]
   init: true
@@ -32,13 +42,11 @@ services:
   gateway:
     <<: *runtime
     environment:
-      <<: *service-urls
+      <<: [*service-urls, *model]
       FLAGSHIP_PORT: "8090"
-      FLAGSHIP_MODEL_MODE: ${FLAGSHIP_MODEL_MODE:-offline}
-      FLAGSHIP_MODEL_URL: ${FLAGSHIP_MODEL_URL:-http://host.docker.internal:11434/v1}
-      FLAGSHIP_MODEL_NAME: ${FLAGSHIP_MODEL_NAME:-local-model}
-      FLAGSHIP_MODEL_API_KEY: ${FLAGSHIP_MODEL_API_KEY:-}
     command: [gateway, --host, 0.0.0.0]
+    volumes:
+      - ./.flagship/identity/gateway.json:/run/harbor/credentials.json:ro
     ports: ["127.0.0.1:8090:8090"]
     extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
@@ -48,9 +56,12 @@ services:
   accounts:
     <<: *runtime
     environment:
-      <<: *service-urls
+      <<: [*service-urls, *model]
       FLAGSHIP_PORT: "8091"
+    extra_hosts: ["host.docker.internal:host-gateway"]
     command: [accounts, --host, 0.0.0.0]
+    volumes:
+      - ./.flagship/identity/accounts.json:/run/harbor/credentials.json:ro
     depends_on:
       mcp: {condition: service_healthy}
   payments:
@@ -59,6 +70,8 @@ services:
       <<: *service-urls
       FLAGSHIP_PORT: "8092"
     command: [payments, --host, 0.0.0.0]
+    volumes:
+      - ./.flagship/identity/payments.json:/run/harbor/credentials.json:ro
     depends_on:
       mcp: {condition: service_healthy}
   support:
@@ -67,6 +80,8 @@ services:
       <<: *service-urls
       FLAGSHIP_PORT: "8093"
     command: [support, --host, 0.0.0.0]
+    volumes:
+      - ./.flagship/identity/support.json:/run/harbor/credentials.json:ro
     depends_on:
       mcp: {condition: service_healthy}
   mcp:
@@ -76,3 +91,5 @@ services:
       <<: *service-urls
       FLAGSHIP_PORT: "8094"
     command: [mcp, --host, 0.0.0.0]
+    volumes:
+      - ./.flagship/identity/mcp.json:/run/harbor/credentials.json:ro

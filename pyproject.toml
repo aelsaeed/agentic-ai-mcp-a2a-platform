@@ -14,9 +14,12 @@ dependencies = [
     "prometheus-client==0.26.0",
     "pydantic==2.14.4",
     "uvicorn==0.55.0",
+    "cryptography==50.0.2",
+    "pyjwt[crypto]==2.15.1",
 ]
 
 [project.scripts]
+harbor = "flagship.cli:main"
 flagship = "flagship.cli:main"
 
 [dependency-groups]

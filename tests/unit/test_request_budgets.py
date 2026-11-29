@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from flagship.agents.app import make_card
 from flagship.contracts import Ask, Balance, Evidence, Outcome, Work
+from flagship.fixtures import PRIMARY_CUSTOMER
 from flagship.model_providers import Offline
 from flagship.observability import Telemetry
 from flagship.orchestrator.engine import Orchestrator
@@ -28,7 +29,7 @@ async def test_a2a_read_timeout_is_a_deadline() -> None:
     async with httpx.AsyncClient(transport=httpx.MockTransport(peer)) as http:
         agents = A2AAgents(settings, LinkAuth("gateway", True), http, Telemetry("test"))
         reply = await agents.exchange(
-            Work(skill="balance"), "accounts", "demo-alex", int(time.time() * 1000) + 2000, 1
+            Work(skill="balance"), "accounts", PRIMARY_CUSTOMER, int(time.time() * 1000) + 2000, 1
         )
     assert reply.error == "deadline_exceeded"
 
@@ -69,13 +70,15 @@ async def test_failed_child_does_not_cancel_successful_sibling(monkeypatch) -> N
 
         monkeypatch.setattr(agents, "exchange", exchange)
         service = Orchestrator(settings.routing, Offline(), agents, telemetry)
-        result = await service.ask(Ask(prompt="Show my balance and payment limits"), "demo-alex")
+        result = await service.ask(
+            Ask(prompt="Show my balance and payment limits"), PRIMARY_CUSTOMER
+        )
         assert result.status == "partial"
         assert result.results[0].evidence
         assert result.results[1].error == "agent_unavailable"
         assert "private-exception-detail" not in result.model_dump_json()
 
-        task = asyncio.create_task(service.ask(Ask(prompt="Show my balance"), "demo-alex"))
+        task = asyncio.create_task(service.ask(Ask(prompt="Show my balance"), PRIMARY_CUSTOMER))
         await asyncio.sleep(0)
         task.cancel()
         with pytest.raises(asyncio.CancelledError):

@@ -1,0 +1,108 @@
+"""Model response fixtures exercise the live gateway, A2A task and real MCP tools."""
+
+import httpx
+import pytest
+
+from flagship.contracts import Balance
+from flagship.model_providers import OpenAICompatible
+from flagship.settings import Settings
+from tests.e2e.test_gateway import ask
+from tests.wire import services
+
+
+async def test_model_selects_several_scoped_tools_and_finishes_with_references(monkeypatch) -> None:
+    calls = []
+
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        if schema.__name__ == "Plan":
+            return schema.model_validate({"intents": ["balance"]})
+        if schema.__name__ == "ComparisonSelection":
+            calls.append(1)
+            return schema.model_validate(
+                {"tool": "get_account_balance", "account_ids": payload["accounts"]}
+            )
+        assert set(payload["available_tools"]) == {
+            "get_customer_accounts",
+            "get_account_balance",
+            "get_recent_transactions",
+        }
+        evidence = payload["evidence"]
+        calls.append(len(evidence))
+        if not evidence:
+            action = {"action": "call", "tool": "get_customer_accounts"}
+        elif len(evidence) <= 2:
+            account = evidence[0]["data"]["accounts"][len(evidence) - 1]["account_id"]
+            action = {
+                "action": "call",
+                "tool": "get_account_balance",
+                "arguments": {"account_id": account},
+            }
+        else:
+            action = {"action": "finish", "operation": "highest_balance", "refs": [1, 2]}
+        return schema.model_validate(action)
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    settings = Settings(mode="demo", model_mode="openai")
+    async with (
+        services(settings) as stack,
+        httpx.AsyncClient(
+            base_url=stack.settings.urls["gateway"],
+            trust_env=False,
+        ) as http,
+    ):
+        answer = await ask(http, "Compare the balances across my accounts")
+    assert answer.status == "ok" and calls == [0, 1, 3]
+    outcome = answer.results[0]
+    assert isinstance(outcome.evidence.data, Balance)
+    assert outcome.evidence.data.account.account_id == "AC-1002"
+    assert outcome.analysis.operation == "highest_balance"
+    assert "$8,400.00" in outcome.analysis.summary
+    assert len(outcome.analysis.evidence) == 2
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        {"action": "call", "tool": "get_account_balance", "arguments": {"customer_id": "override"}},
+        {"action": "call", "tool": "get_payment_status", "arguments": {}},
+        {"action": "call", "tool": "get_account_balance", "arguments": {"account_id": "AC-1001"}},
+        {"action": "finish", "refs": [4]},
+    ],
+)
+async def test_model_output_cannot_override_scope_or_invent_evidence(monkeypatch, action) -> None:
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        if schema.__name__ == "Plan":
+            return schema.model_validate({"intents": ["balance"]})
+        return schema.model_validate(action)
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai")) as stack,
+        httpx.AsyncClient(
+            base_url=stack.settings.urls["gateway"],
+            trust_env=False,
+        ) as http,
+    ):
+        answer = await ask(http, "Show the balance of AC-2002")
+    assert answer.status == "failed"
+    assert answer.results[0].error == "model_error" and answer.results[0].evidence is None
+
+
+async def test_model_exclusions_prevent_negated_skill_calls(monkeypatch) -> None:
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        assert schema.__name__ == "Plan"
+        return schema.model_validate(
+            {"intents": ["balance", "payment_limits"], "excluded": ["balance"]}
+        )
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai")) as stack,
+        httpx.AsyncClient(
+            base_url=stack.settings.urls["gateway"],
+            trust_env=False,
+        ) as http,
+    ):
+        answer = await ask(http, "Do not show my balance, only payment limits")
+        assert answer.requested_skills == ["payment_limits"]
+        assert answer.status == "ok"

@@ -3,6 +3,7 @@ import time
 import httpx
 
 from flagship.contracts import Balance, Work
+from flagship.fixtures import PRIMARY_CUSTOMER
 from flagship.observability import Telemetry
 from flagship.protocols.a2a import A2AAgents
 from flagship.security import LinkAuth
@@ -18,7 +19,7 @@ async def test_real_a2a_to_mcp_balance() -> None:
         result = await clients.exchange(
             Work(skill="balance"),
             "accounts",
-            "demo-alex",
+            PRIMARY_CUSTOMER,
             int(time.time() * 1000) + 3500,
             2,
         )

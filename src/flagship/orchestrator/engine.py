@@ -10,7 +10,7 @@ from flagship.catalog import CAPABILITIES
 from flagship.contracts import Answer, Ask, Outcome, Work
 from flagship.model_providers import Model, ModelError
 from flagship.observability import Telemetry, correlation, trace_id
-from flagship.policies import bind, guard
+from flagship.policies import bind, guard, suspicious
 from flagship.protocols.a2a import A2AAgents, TransientAgentError
 from flagship.security import Subject
 from flagship.settings import RoutingPolicy
@@ -45,7 +45,10 @@ class Orchestrator:
         model: Model,
         agents: A2AAgents,
         telemetry: Telemetry,
+        *,
+        reason_accounts: bool = False,
     ) -> None:
+        self.reason_accounts = reason_accounts
         self.routing = routing
         self.model = model
         self.agents = agents
@@ -94,12 +97,14 @@ class Orchestrator:
         )
         details = Identifiers(correlation_id=correlation.get(), trace_id=trace_id())
         with self.telemetry.span("route.plan"):
-            decision = guard(request.prompt, subject)
+            if suspicious(request.prompt):
+                self.telemetry.event("prompt_policy_signal")
+            decision = guard(request.prompt)
             if decision is not None:
                 return Answer(status=decision.status, message=decision.message, **details)
             try:
                 async with asyncio.timeout(budget.remaining()):
-                    intents = await self.model.intents(request.prompt)
+                    plan = await self.model.plan(request.prompt)
             except TimeoutError:
                 self.telemetry.timeouts.labels("planner").inc()
                 return Answer(
@@ -116,6 +121,17 @@ class Orchestrator:
                     error="model_error",
                     **details,
                 )
+            intents = plan.intents
+            if plan.disposition != "route":
+                status: Literal["clarification_required", "unsupported"] = (
+                    "clarification_required" if plan.disposition == "clarify" else "unsupported"
+                )
+                message = (
+                    "What specific information would you like to read?"
+                    if status == "clarification_required"
+                    else "This request is outside Harbor's read-only skills."
+                )
+                return Answer(status=status, message=message, **details)
             if len(intents) > self.routing.max_skills:
                 return Answer(
                     status="clarification_required",
@@ -131,6 +147,13 @@ class Orchestrator:
                     requested_skills=intents,
                     **details,
                 )
+        if self.reason_accounts:
+            work = [
+                item.model_copy(update={"query": request.prompt})
+                if CAPABILITIES[item.skill].domain == "accounts"
+                else item
+                for item in work
+            ]
         gate = asyncio.Semaphore(self.routing.parallel)
 
         async def delegate(item: Work) -> Outcome:
@@ -171,12 +194,20 @@ class Orchestrator:
         for result in results:
             self.telemetry.routing.labels(result.skill, result.error or "ok").inc()
         successes = sum(result.error is None for result in results)
-        status: Literal["ok", "partial", "failed"] = (
+        if results and all(item.error == "clarification_required" for item in results):
+            return Answer(
+                status="clarification_required",
+                message="Provide a more specific account request.",
+                requested_skills=intents,
+                results=results,
+                **details,
+            )
+        aggregate: Literal["ok", "partial", "failed"] = (
             "ok" if successes == len(results) else "partial" if successes else "failed"
         )
         return Answer(
-            status=status,
-            message=MESSAGES[status],
+            status=aggregate,
+            message=MESSAGES[aggregate],
             requested_skills=intents,
             results=results,
             **details,

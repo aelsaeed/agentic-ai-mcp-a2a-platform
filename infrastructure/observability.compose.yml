@@ -18,5 +18,8 @@ services:
   prometheus:
     image: prom/prometheus:v3.11.3@sha256:e4254400b85610324913f0dc4acf92603d9984e7519414c5a12811aa6146acc3
     ports: ["127.0.0.1:9090:9090"]
+    user: "${HARBOR_UID:-10001}:${HARBOR_GID:-10001}"
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/tmp/prometheus]
     volumes:
       - ./infrastructure/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./.flagship/identity/metrics.token:/run/harbor/metrics.token:ro

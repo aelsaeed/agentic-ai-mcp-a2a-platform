@@ -26,11 +26,13 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 from starlette.types import ASGIApp
 
+from flagship.agents.reasoning import AccountsReasoner
 from flagship.agents.tasks import BoundedTaskStore
 from flagship.agents.text import EXAMPLES, render, text_work
 from flagship.catalog import CAPABILITIES
 from flagship.contracts import Ask, Domain, Outcome, Skill, Work
 from flagship.http import BodyLimit, LinkBoundary, close_telemetry
+from flagship.model_providers import OpenAICompatible, model_provider
 from flagship.observability import Observe, Telemetry
 from flagship.protocols.mcp import McpTools, attach_headers
 from flagship.security import LinkAuth, identity
@@ -102,6 +104,7 @@ class DomainExecutor(AgentExecutor):
         self.settings = settings
         self.telemetry = telemetry
         self.active = asyncio.Semaphore(settings.routing.concurrency)
+        self.reasoner: AccountsReasoner | None = None
 
     async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
         assert context.task_id and context.context_id and context.call_context
@@ -132,9 +135,7 @@ class DomainExecutor(AgentExecutor):
                     label = current.metadata.fields.get("harbor.pending_skill")
                     if label and label.string_value:
                         pending = TypeAdapter(Skill).validate_python(label.string_value)
-                selected, decision, next_skill = text_work(
-                    text, claims.subject, self.domain, pending
-                )
+                selected, decision, next_skill = text_work(text, self.domain, pending)
                 if decision:
                     message = updater.new_agent_message([a2a.Part(text=decision.message)])
                     if decision.status == "clarification_required":
@@ -148,7 +149,7 @@ class DomainExecutor(AgentExecutor):
                     return
                 if selected is None:
                     raise ValueError("Expected a single supported skill")
-                work = selected
+                work = selected.model_copy(update={"query": text}) if self.reasoner else selected
             elif part.HasField("data") and current is None:
                 work = Work.model_validate(MessageToDict(part.data))
             else:
@@ -170,15 +171,42 @@ class DomainExecutor(AgentExecutor):
                         and self.settings.fault_kind == "delay"
                     ):
                         await asyncio.sleep(self.settings.fault_delay_ms / 1000)
-                    result = await self.tools.use(work, claims)
+                    if self.reasoner and work.query:
+                        result = await self.reasoner.execute(work, claims)
+                    else:
+                        result = await self.tools.use(work, claims)
             except TimeoutError:
                 self.telemetry.timeouts.labels("agent").inc()
                 result = Outcome(skill=work.skill, agent=self.domain, error="deadline_exceeded")
+            if result.error:
+                self.telemetry.failure(result.error)
+            if generic and result.error == "unsupported":
+                await updater.reject(
+                    updater.new_agent_message([a2a.Part(text="Unsupported request.")])
+                )
+                return
+            if generic and result.error == "clarification_required":
+                follow_up = updater.new_agent_message(
+                    [a2a.Part(text="Which account should I use?")]
+                )
+                await updater.update_status(
+                    a2a.TaskState.TASK_STATE_INPUT_REQUIRED,
+                    message=follow_up,
+                    metadata={"harbor.pending_skill": work.skill},
+                )
+                return
             parts = [
                 a2a.Part(data=ParseDict(result.model_dump(mode="json"), Value()), media_type=MODE)
             ]
             if generic and result.evidence:
-                parts.append(a2a.Part(text=render(result.evidence), media_type="text/plain"))
+                parts.append(
+                    a2a.Part(
+                        text=result.analysis.summary
+                        if result.analysis
+                        else render(result.evidence),
+                        media_type="text/plain",
+                    )
+                )
             await updater.add_artifact(parts, name="outcome", last_chunk=True)
             terminal = updater.complete if result.error is None else updater.failed
             await terminal()
@@ -191,7 +219,7 @@ class DomainExecutor(AgentExecutor):
 
 
 def create_agent(domain: Domain, settings: Settings, telemetry: Telemetry) -> ASGIApp:
-    auth = LinkAuth(domain, settings.mode == "demo")
+    auth = LinkAuth(domain, settings.mode == "demo", settings.credentials_path)
     http = httpx2.AsyncClient(
         trust_env=False,
         timeout=None,
@@ -219,7 +247,13 @@ def create_agent(domain: Domain, settings: Settings, telemetry: Telemetry) -> AS
     @asynccontextmanager
     async def lifespan(app: Starlette) -> AsyncIterator[None]:
         async with close_telemetry(telemetry), http, checks:
-            yield
+            if domain == "accounts" and settings.model_mode == "openai":
+                async with model_provider(settings, telemetry) as model:
+                    assert isinstance(model, OpenAICompatible)
+                    executor.reasoner = AccountsReasoner(model, tools, telemetry)
+                    yield
+            else:
+                yield
 
     app = Starlette(
         routes=[
@@ -233,9 +267,9 @@ def create_agent(domain: Domain, settings: Settings, telemetry: Telemetry) -> AS
         lifespan=lifespan,
     )
     host = urlsplit(settings.urls[domain]).netloc
-    boundary = LinkBoundary(
-        BodyLimit(app, RPC_PATH), auth, domain, RPC_PATH, [host], settings, telemetry
+    observed = Observe(
+        app, telemetry, {RPC_PATH: "a2a.rpc", "/.well-known/agent-card.json": "a2a.card"}
     )
-    return Observe(
-        boundary, telemetry, {RPC_PATH: "a2a.rpc", "/.well-known/agent-card.json": "a2a.card"}
+    return BodyLimit(
+        LinkBoundary(observed, auth, domain, RPC_PATH, [host], settings, telemetry), RPC_PATH
     )

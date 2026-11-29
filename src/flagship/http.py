@@ -1,6 +1,8 @@
 """ASGI boundaries for link authentication, admission, and local fault profiles."""
 
 import asyncio
+import hmac
+import ipaddress
 from collections.abc import AsyncIterator, Iterable
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -11,7 +13,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from flagship.contracts import Domain
 from flagship.observability import Telemetry
-from flagship.security import LinkAuth, identity
+from flagship.security import Binding, LinkAuth, bearer, digest, identity
 from flagship.settings import Settings
 
 
@@ -46,6 +48,9 @@ class BodyLimit:
             await JSONResponse({"error": "request_body_timeout"}, 408)(scope, receive, send)
             return
 
+        scope.setdefault("state", {})["harbor_binding"] = Binding.http(
+            scope["method"], scope["path"], bytes(body)
+        )
         delivered = False
 
         async def bounded_receive() -> Message:
@@ -84,10 +89,18 @@ class LinkBoundary:
             await self.app(scope, receive, send)
             return
         request_headers = Headers(scope=scope)
+        peer = scope.get("client")
+        if self.settings.mode == "demo" and (
+            not peer or not ipaddress.ip_address(peer[0]).is_loopback
+        ):
+            await JSONResponse({"error": "demo_requires_loopback"}, 403)(scope, receive, send)
+            return
         if request_headers.get("origin") or request_headers.get("host") not in self.hosts:
             await JSONResponse({"error": "origin_or_host_rejected"}, 403)(scope, receive, send)
             return
-        claims = self.auth.verify(request_headers.get("authorization", ""), self.audience)
+        state = scope.setdefault("state", {})
+        binding = state.get("harbor_binding") or Binding.http(scope["method"], self.path, b"")
+        claims = self.auth.verify(request_headers.get("authorization", ""), self.audience, binding)
         if claims is None:
             self.telemetry.event("link_denied", reason="invalid_credentials")
             await JSONResponse({"error": "invalid_credentials"}, 401)(scope, receive, send)
@@ -95,6 +108,7 @@ class LinkBoundary:
         if self.remaining <= 0:
             await JSONResponse({"error": "overloaded"}, 503)(scope, receive, send)
             return
+        state["harbor_trusted_link"] = True
         pointer = identity.set(claims)
         self.remaining -= 1
         try:
@@ -112,6 +126,23 @@ class LinkBoundary:
         finally:
             self.remaining += 1
             identity.reset(pointer)
+
+
+class OperationalAccess:
+    def __init__(self, app: ASGIApp, expected_digest: str) -> None:
+        self.app = app
+        self.expected_digest = expected_digest
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["path"] in {"/metrics", "/v1/config"}:
+            header = Headers(scope=scope).get("authorization", "")
+            token = bearer(header)
+            if token is None or not hmac.compare_digest(
+                digest(token.encode()), self.expected_digest
+            ):
+                await JSONResponse({"error": "invalid_credentials"}, 401)(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
 
 
 @asynccontextmanager

@@ -51,12 +51,26 @@ class JsonLog(logging.Formatter):
         )
 
 
+class RedactedServerLog(logging.Handler):
+    def emit(self, record: logging.LogRecord) -> None:
+        fields = (
+            {"error_type": record.exc_info[0].__name__}
+            if record.exc_info and record.exc_info[0]
+            else {}
+        )
+        LOG.log(record.levelno, "server_runtime_notice", extra={"fields": fields})
+
+
 def configure_logging() -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(JsonLog())
     LOG.handlers[:] = [handler]
     LOG.propagate = False
     LOG.setLevel(logging.INFO)
+    uvicorn = logging.getLogger("uvicorn.error")
+    uvicorn.handlers[:] = [RedactedServerLog()]
+    uvicorn.setLevel(logging.WARNING)
+    uvicorn.propagate = False
     # SDK exception logs can contain input values. The app logs fixed event codes.
     for name in (
         "a2a",
@@ -67,7 +81,6 @@ def configure_logging() -> None:
         "httpcore2",
         "opentelemetry",
         "sse_starlette",
-        "uvicorn.error",
     ):
         sdk_logger = logging.getLogger(name)
         sdk_logger.handlers[:] = [logging.NullHandler()]
@@ -112,6 +125,12 @@ class Telemetry:
             "flagship_tool_seconds",
             "MCP server tool duration",
             ["tool", "result"],
+            registry=self.registry,
+        )
+        self.sqlite = Histogram(
+            "flagship_sqlite_seconds",
+            "SQLite execution time in worker",
+            ["tool"],
             registry=self.registry,
         )
         self.retries = Counter(
@@ -184,9 +203,15 @@ class Observe:
             return
         incoming = Headers(scope=scope)
         supplied = incoming.get("x-correlation-id", "")
-        request_id = supplied if re.fullmatch(r"[0-9a-f]{32}", supplied) else uuid4().hex
+        trusted = scope.get("state", {}).get("harbor_trusted_link", False)
+        request_id = (
+            supplied if trusted and re.fullmatch(r"[0-9a-f]{32}", supplied) else uuid4().hex
+        )
         pointer = correlation.set(request_id)
-        context = propagator.extract(dict(incoming))
+        supplied_context = propagator.extract(dict(incoming))
+        external = trace.get_current_span(supplied_context).get_span_context()
+        context = supplied_context if trusted else otel_context.Context()
+        links = [trace.Link(external)] if external.is_valid and not trusted else []
         status_code = 500
 
         async def respond(message: Message) -> None:
@@ -203,6 +228,7 @@ class Observe:
             with self.telemetry.tracer.start_as_current_span(
                 operation,
                 context=context,
+                links=links,
                 kind=trace.SpanKind.SERVER,
                 record_exception=False,
                 set_status_on_exception=False,
@@ -210,12 +236,17 @@ class Observe:
                 request_pointer = request_context.set(otel_context.get_current())
                 try:
                     await self.app(scope, receive, respond)
+                except Exception as error:
+                    self.telemetry.failure("http_unexpected_error", error)
+                    raise
                 finally:
                     request_context.reset(request_pointer)
                     duration = time.monotonic() - start
                     self.telemetry.request.labels(operation).observe(duration)
                     self.telemetry.requests.labels(operation, str(status_code)).inc()
                     span.set_attribute("http.response.status_code", status_code)
+                    if status_code >= 500:
+                        span.set_status(trace.StatusCode.ERROR, "http_server_error")
                     self.telemetry.event(
                         "request",
                         operation=operation,

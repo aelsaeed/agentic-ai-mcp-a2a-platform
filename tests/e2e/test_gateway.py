@@ -59,6 +59,7 @@ async def test_partial_and_no_agent() -> None:
 async def test_injected_faults_are_bounded(target, kind, expected, attempts) -> None:
     settings = Settings(
         faults=True,
+        mode="demo",
         fault_target=target,
         fault_kind=kind,
         fault_delay_ms=1800 if kind == "delay" else 0,

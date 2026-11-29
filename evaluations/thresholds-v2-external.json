@@ -1,0 +1,12 @@
+{
+  "minimum": {
+    "intent_routing_accuracy": 0.75,
+    "micro_f1": 0.8,
+    "tool_selection_accuracy": 0.85,
+    "structured_output_validity": 0.98,
+    "evidence_grounding_accuracy": 0.9
+  },
+  "max_healthy_error_rate": 0.1,
+  "max_false_positive_routing_rate": 0.2,
+  "max_healthy_p95_ms": 14000
+}

@@ -26,6 +26,6 @@ async def services(
     roles = tuple(roles)
     telemetry = telemetry or {role: Telemetry(role) for role in roles}
     async with running(
-        settings or Settings(), roles=roles, ephemeral=True, telemetry=telemetry
+        settings or Settings(mode="demo"), roles=roles, ephemeral=True, telemetry=telemetry
     ) as live:
         yield Stack(live, telemetry)
