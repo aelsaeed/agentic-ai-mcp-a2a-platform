@@ -1,0 +1,206 @@
+"""Independent A2A domain services using the official JSON-RPC server."""
+
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from urllib.parse import urlsplit
+
+import httpx
+import httpx2
+from a2a.server.agent_execution import AgentExecutor, RequestContext
+from a2a.server.context import ServerCallContext
+from a2a.server.events import EventQueue
+from a2a.server.request_handlers import DefaultRequestHandlerV2
+from a2a.server.routes.agent_card_routes import create_agent_card_routes
+from a2a.server.routes.common import ServerCallContextBuilder, StarletteUser
+from a2a.server.routes.jsonrpc_routes import create_jsonrpc_routes
+from a2a.server.tasks.task_updater import TaskUpdater
+from a2a.types import a2a_pb2 as a2a
+from google.protobuf.json_format import MessageToDict, ParseDict
+from google.protobuf.struct_pb2 import Value
+from pydantic import ValidationError
+from starlette.applications import Starlette
+from starlette.authentication import SimpleUser
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+from starlette.routing import Route
+from starlette.types import ASGIApp
+
+from flagship.agents.tasks import BoundedTaskStore
+from flagship.catalog import CAPABILITIES
+from flagship.contracts import Domain, Outcome, Work
+from flagship.http import BodyLimit, LinkBoundary, close_telemetry
+from flagship.observability import Observe, Telemetry
+from flagship.protocols.mcp import McpTools, attach_headers
+from flagship.security import LinkAuth, identity
+from flagship.settings import Settings
+
+RPC_PATH = "/a2a"
+VERSION = "1.0"
+MODE = "application/json"
+
+
+def make_card(domain: Domain, url: str) -> a2a.AgentCard:
+    return a2a.AgentCard(
+        name=f"Harbor {domain.title()}",
+        description=f"Read-only synthetic {domain} workflows.",
+        version="0.1.0",
+        supported_interfaces=[
+            a2a.AgentInterface(
+                protocol_binding="JSONRPC", url=f"{url}{RPC_PATH}", protocol_version=VERSION
+            ),
+        ],
+        capabilities=a2a.AgentCapabilities(streaming=True),
+        default_input_modes=[MODE],
+        default_output_modes=[MODE],
+        security_schemes={
+            "serviceBearer": a2a.SecurityScheme(
+                http_auth_security_scheme=a2a.HTTPAuthSecurityScheme(
+                    scheme="bearer",
+                    bearer_format="Flagship link token",
+                )
+            ),
+        },
+        security_requirements=[
+            a2a.SecurityRequirement(
+                schemes={"serviceBearer": a2a.StringList()},
+            )
+        ],
+        skills=[
+            a2a.AgentSkill(
+                id=skill, name=definition.title, description=definition.title, tags=[domain]
+            )
+            for skill, definition in CAPABILITIES.items()
+            if definition.domain == domain
+        ],
+    )
+
+
+class AuthenticatedContext(ServerCallContextBuilder):
+    def build(self, request: Request) -> ServerCallContext:
+        claims = identity.get()
+        return ServerCallContext(
+            user=StarletteUser(SimpleUser(claims.subject)),
+            state={
+                "claims": claims,
+                "headers": {"a2a-version": request.headers.get("a2a-version", "")},
+            },
+        )
+
+
+class DomainExecutor(AgentExecutor):
+    def __init__(
+        self, domain: Domain, tools: McpTools, settings: Settings, telemetry: Telemetry
+    ) -> None:
+        self.domain = domain
+        self.tools = tools
+        self.settings = settings
+        self.telemetry = telemetry
+        self.active = asyncio.Semaphore(settings.routing.concurrency)
+
+    async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
+        assert context.task_id and context.context_id and context.call_context
+        updater = TaskUpdater(event_queue, context.task_id, context.context_id)
+        request = context.message
+        try:
+            if (
+                request is None
+                or len(request.parts) != 1
+                or not request.parts[0].HasField("data")
+                or context.current_task is not None
+            ):
+                raise ValueError("Expected a new, structured work packet")
+            work = Work.model_validate(MessageToDict(request.parts[0].data))
+        except (ValidationError, ValueError):
+            await updater.failed(updater.new_agent_message([a2a.Part(text="invalid_arguments")]))
+            return
+
+        claims = context.call_context.state["claims"]
+        with self.telemetry.span("agent.execute", {"agent.skill": work.skill}):
+            await event_queue.enqueue_event(
+                a2a.Task(
+                    id=context.task_id,
+                    context_id=context.context_id,
+                    status=a2a.TaskStatus(state=a2a.TaskState.TASK_STATE_SUBMITTED),
+                )
+            )
+            await updater.start_work()
+            try:
+                async with asyncio.timeout(claims.remaining()), self.active:
+                    if (
+                        self.settings.fault_target == self.domain
+                        and self.settings.fault_kind == "delay"
+                    ):
+                        await asyncio.sleep(self.settings.fault_delay_ms / 1000)
+                    result = await self.tools.use(work, claims)
+            except TimeoutError:
+                self.telemetry.timeouts.labels("agent").inc()
+                result = Outcome(skill=work.skill, agent=self.domain, error="deadline_exceeded")
+            await updater.add_artifact(
+                [
+                    a2a.Part(
+                        data=ParseDict(result.model_dump(mode="json"), Value()), media_type=MODE
+                    )
+                ],
+                name="outcome",
+                last_chunk=True,
+            )
+            terminal = updater.complete if result.error is None else updater.failed
+            await terminal()
+            self.telemetry.event("agent_outcome", skill=work.skill, result=result.error or "ok")
+
+    async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
+        assert context.task_id and context.context_id
+        await TaskUpdater(event_queue, context.task_id, context.context_id).cancel()
+        self.telemetry.event("agent_canceled")
+
+
+def create_agent(domain: Domain, settings: Settings, telemetry: Telemetry) -> ASGIApp:
+    auth = LinkAuth(domain, settings.mode == "demo")
+    http = httpx2.AsyncClient(
+        trust_env=False,
+        timeout=10.0,
+        event_hooks={"request": [attach_headers]},
+        limits=httpx2.Limits(max_connections=settings.routing.concurrency),
+    )
+    checks = httpx.AsyncClient(trust_env=False, timeout=0.5)
+    tools = McpTools(settings.urls["mcp"], domain, auth, http, telemetry)
+    card = make_card(domain, settings.urls[domain])
+    executor = DomainExecutor(domain, tools, settings, telemetry)
+    handler = DefaultRequestHandlerV2(
+        agent_executor=executor,
+        task_store=BoundedTaskStore(),
+        agent_card=card,
+    )
+
+    async def ready(request: Request) -> Response:
+        try:
+            response = await checks.get(f"{settings.urls['mcp']}/readyz")
+            ok = response.is_success
+        except httpx.HTTPError:
+            ok = False
+        return JSONResponse({"status": "ready" if ok else "not_ready"}, 200 if ok else 503)
+
+    @asynccontextmanager
+    async def lifespan(app: Starlette) -> AsyncIterator[None]:
+        async with close_telemetry(telemetry), http, checks:
+            yield
+
+    app = Starlette(
+        routes=[
+            *telemetry.routes(),
+            Route("/readyz", ready),
+            *create_agent_card_routes(card),
+            *create_jsonrpc_routes(
+                handler, RPC_PATH, AuthenticatedContext(), shutdown_grace_period=1
+            ),
+        ],
+        lifespan=lifespan,
+    )
+    host = urlsplit(settings.urls[domain]).netloc
+    boundary = LinkBoundary(
+        BodyLimit(app, RPC_PATH), auth, domain, RPC_PATH, [host], settings, telemetry
+    )
+    return Observe(
+        boundary, telemetry, {RPC_PATH: "a2a.rpc", "/.well-known/agent-card.json": "a2a.card"}
+    )

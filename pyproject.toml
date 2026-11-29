@@ -7,7 +7,7 @@ dependencies = [
     "a2a-sdk[http-server]==1.3.1",
     "fastapi==0.165.0",
     "httpx==0.29.0",
-    "httpx2==2.10.0",
+    "httpx2==2.16.2",
     "mcp==2.3.0",
     "opentelemetry-sdk==1.45.2",
     "opentelemetry-exporter-otlp-proto-http==1.45.2",
@@ -27,6 +27,7 @@ dev = [
     "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
     "ruff==0.17.6",
+    "types-protobuf==7.35.1.20261122",
 ]
 
 [build-system]
@@ -39,6 +40,8 @@ packages = ["src/flagship"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
 addopts = "-ra"
 
 [tool.ruff]
