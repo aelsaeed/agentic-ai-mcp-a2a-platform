@@ -234,6 +234,7 @@ def create_agent(domain: Domain, settings: Settings, telemetry: Telemetry) -> AS
         agent_executor=executor,
         task_store=BoundedTaskStore(),
         agent_card=card,
+        interrupted_task_timeout=60,
     )
 
     async def ready(request: Request) -> Response:

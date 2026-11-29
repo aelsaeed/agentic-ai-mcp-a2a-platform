@@ -18,7 +18,14 @@ CORE = (
     "mcp_server/store.py",
     "model_providers.py",
 )
-MINIMUM = 85
+GATES = dict.fromkeys(CORE, 85) | {
+    "agents/reasoning.py": 80,
+    "evaluation.py": 85,
+    "evaluation_metrics.py": 85,
+    "observability.py": 80,
+    "benchmark.py": 75,
+    "cli.py": 75,
+}
 
 
 def main() -> int:
@@ -34,16 +41,16 @@ def main() -> int:
     lines = [
         "# Core test coverage",
         "",
-        "Combined line and branch coverage from the pytest suite. Gate per module **85%**.",
+        "Combined line and branch coverage. Original core gates remain 85%.",
         "",
-        "| Module | Coverage |",
-        "| --- | ---: |",
+        "| Module | Coverage | Gate |",
+        "| --- | ---: | ---: |",
     ]
     failed = []
-    for module in CORE:
+    for module, minimum in GATES.items():
         score = coverage.get(module, 0)
-        lines.append(f"| `{module}` | {score:.2f}% |")
-        if score < MINIMUM:
+        lines.append(f"| `{module}` | {score:.2f}% | {minimum}% |")
+        if score < minimum:
             failed.append(module)
     report = "\n".join(lines) + "\n"
     print(report, end="")

@@ -64,6 +64,10 @@ async def test_task_history_evicts_old_terminal_entries_without_removing_active_
     assert await store.get("latest", secondary) is None
     await store.delete("latest", primary)
     assert await store.get("latest", primary) is None
+    waiting = a2a.TaskStatus(state=a2a.TaskState.TASK_STATE_INPUT_REQUIRED)
+    await store.save(a2a.Task(id="paused", context_id="c", status=waiting), primary)
+    await store.save(a2a.Task(id="complete", context_id="c", status=completed), primary)
+    assert await store.get("paused", primary) is None
 
 
 def test_seed_is_query_only_after_setup() -> None:

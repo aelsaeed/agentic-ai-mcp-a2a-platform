@@ -37,6 +37,8 @@ async def test_model_selects_several_scoped_tools_and_finishes_with_references(m
                 "tool": "get_account_balance",
                 "arguments": {"account_id": account},
             }
+        elif payload["feedback"].startswith("Balances are now available"):
+            action = {"action": "finish", "operation": "report", "refs": [0]}
         else:
             action = {"action": "finish", "operation": "highest_balance", "refs": [1, 2]}
         return schema.model_validate(action)
@@ -51,7 +53,7 @@ async def test_model_selects_several_scoped_tools_and_finishes_with_references(m
         ) as http,
     ):
         answer = await ask(http, "Compare the balances across my accounts")
-    assert answer.status == "ok" and calls == [0, 1, 3]
+    assert answer.status == "ok" and calls == [0, 1, 3, 3]
     outcome = answer.results[0]
     assert isinstance(outcome.evidence.data, Balance)
     assert outcome.evidence.data.account.account_id == "AC-1002"

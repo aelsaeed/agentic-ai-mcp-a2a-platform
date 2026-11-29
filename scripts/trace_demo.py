@@ -26,13 +26,20 @@ def request_trace(http: httpx.Client, prompt: str) -> Answer:
     return Answer.model_validate(response.json())
 
 
-def wait_for_trace(http: httpx.Client, answer: Answer, operations: set[str]) -> dict[str, Any]:
+def wait_for_trace(
+    http: httpx.Client,
+    answer: Answer,
+    operations: set[str],
+    services: set[str],
+) -> dict[str, Any]:
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
         reply = http.get(f"http://127.0.0.1:16686/api/traces/{answer.trace_id}")
         if reply.is_success and reply.json().get("data"):
             trace = reply.json()["data"][0]
-            if {span["operationName"] for span in trace["spans"]} >= operations:
+            names = {item["serviceName"] for item in trace["processes"].values()}
+            spans = {span["operationName"] for span in trace["spans"]}
+            if spans >= operations and names >= services:
                 return trace
         time.sleep(0.25)
     raise RuntimeError("Jaeger did not receive the expected spans")
@@ -43,7 +50,10 @@ def verify_failure(http: httpx.Client) -> dict[str, object]:
     if failed.status != "failed" or failed.results[0].error != "not_available":
         raise ValueError("Expected a typed, unsuccessful foreign-record task")
     trace = wait_for_trace(
-        http, failed, {"gateway.ask", "route.branch", "tool.get_account_balance"}
+        http,
+        failed,
+        {"gateway.ask", "route.branch", "tool.get_account_balance"},
+        {"gateway", "accounts", "mcp"},
     )
     errors = []
     for span in trace["spans"]:
@@ -77,6 +87,7 @@ def main() -> None:
                 "tool.get_payment_status",
                 "tool.search_support_policies",
             },
+            set(ROLES),
         )
         names = {item["serviceName"] for item in trace["processes"].values()}
         spans = {span["spanID"]: span for span in trace["spans"]}

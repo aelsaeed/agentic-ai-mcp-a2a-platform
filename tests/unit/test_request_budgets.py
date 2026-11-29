@@ -12,7 +12,7 @@ from flagship.fixtures import PRIMARY_CUSTOMER
 from flagship.model_providers import Offline
 from flagship.observability import Telemetry
 from flagship.orchestrator.engine import Orchestrator
-from flagship.protocols.a2a import A2AAgents
+from flagship.protocols.a2a import A2AAgents, TransientAgentError
 from flagship.security import LinkAuth
 from flagship.settings import RoutingPolicy, Settings
 
@@ -83,3 +83,31 @@ async def test_failed_child_does_not_cancel_successful_sibling(monkeypatch) -> N
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
+
+
+async def test_retry_skips_sleep_when_the_failed_attempt_consumed_its_budget(monkeypatch) -> None:
+    class ShortBudget:
+        deadline_ms = 123
+        readings = iter((0.5, 0.01))
+
+        def remaining(self) -> float:
+            return next(self.readings)
+
+    telemetry = Telemetry("test")
+    settings = Settings()
+    async with httpx.AsyncClient(trust_env=False) as http:
+        agents = A2AAgents(settings, LinkAuth("gateway", True), http, telemetry)
+
+        async def unavailable(*args):
+            raise TransientAgentError
+
+        monkeypatch.setattr(agents, "exchange", unavailable)
+        monkeypatch.setattr(
+            "flagship.orchestrator.engine.random.uniform", lambda *args: pytest.fail("Stale sleep")
+        )
+        result = await Orchestrator(settings.routing, Offline(), agents, telemetry).delegate(
+            Work(skill="balance"),
+            PRIMARY_CUSTOMER,
+            ShortBudget(),
+        )
+    assert result.error == "deadline_exceeded" and result.attempts == 1
