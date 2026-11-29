@@ -85,7 +85,7 @@ async def test_model_output_cannot_override_scope_or_invent_evidence(monkeypatch
             trust_env=False,
         ) as http,
     ):
-        answer = await ask(http, "Show the balance of AC-2002")
+        answer = await ask(http, "Compare available balances using AC-2002")
     assert answer.status == "failed"
     assert answer.results[0].error == "model_error" and answer.results[0].evidence is None
 

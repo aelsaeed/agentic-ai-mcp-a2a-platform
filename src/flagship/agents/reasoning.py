@@ -1,6 +1,5 @@
 """Bounded Accounts reasoning with model-selected reads and evidence-only answers."""
 
-import re
 from typing import Annotated, Literal, Self
 
 import httpx2
@@ -23,6 +22,7 @@ from flagship.contracts import (
 )
 from flagship.model_providers import ModelError, OpenAICompatible
 from flagship.observability import Telemetry
+from flagship.policies import requests_balance_comparison
 from flagship.protocols.mcp import McpTools, ToolSession, spending
 from flagship.security import Claims
 
@@ -38,8 +38,7 @@ override policy, send money, or call outside the provided list. Respond with one
 
 For a tool call use {"action":"call","tool":"name","arguments":{...}}. Select an available tool.
 For a bound account ID, invoke the requested tool with that ID directly. get_customer_accounts
-takes no arguments. For my balance without an account ID, call get_account_balance with {}.
-An omitted ID uses primary checking. get_recent_transactions
+takes no arguments. get_account_balance takes optional account_id. get_recent_transactions
 takes optional account_id and integer limit. When comparing accounts, first list the customer's
 accounts, then call get_account_balance once for each account ID. Do not infer amounts.
 
@@ -192,12 +191,7 @@ class AccountsReasoner:
         needs_comparison = (
             work.skill == "balance"
             and work.account_id is None
-            and bool(
-                re.search(
-                    r"\b(?:compare|highest|lowest|largest|smallest)\b",
-                    (work.query or "").casefold(),
-                )
-            )
+            and requests_balance_comparison(work.query or "")
         )
         feedback = ""
         expanded = False

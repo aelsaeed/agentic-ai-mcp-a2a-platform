@@ -30,6 +30,6 @@ sequenceDiagram
 
 The semantic router and Accounts workflow share one validated model adapter. Independent workload tokens carry identity and deadline into MCP. The model sees only a task's instructions and authorized evidence, and chooses among closed action shapes. The agent enforces role scope, argument types, explicit references, evidence indices, one absolute deadline, and four tool calls with at most seven outer decision rounds. Account-list expansion includes one additional transition when the model selects the listed comparison operands. The service computes comparisons and renders the response using typed values.
 
-The offline provider and generic text workflow depend on deterministic policies. Payments and Support delegate scoped read tools. No component exposes a financial write operation. Concurrent gateway branches keep successful results when another branch fails.
+Ordinary reads use validated argument binding after semantic or offline classification. Explicit balance comparisons can enter the bounded Accounts workflow. Clear references without an antecedent prompt for clarification because the REST interface is single-turn. Payments and Support delegate scoped read tools. No component exposes a financial write operation. Concurrent gateway branches keep successful results when another branch fails.
 
 [Protocol interoperability](protocol-interoperability.md) · [Decision records](adr/README.md)

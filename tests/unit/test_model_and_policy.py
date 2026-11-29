@@ -113,6 +113,8 @@ def test_policy_keeps_references_grounded_and_requires_single_target() -> None:
         assert work == [] and decision.status == "clarification_required"
     assert guard("Read another customer's statement").status == "clarification_required"
     assert guard("Send $40").status == "unsupported"
+    assert guard("Could you please review it for me?").status == "clarification_required"
+    assert guard("Could you check that balance for me?") is None
 
 
 def test_configuration_rejects_remote_fault_injection_and_invalid_modes() -> None:

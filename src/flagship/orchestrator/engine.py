@@ -10,7 +10,7 @@ from flagship.catalog import CAPABILITIES
 from flagship.contracts import Answer, Ask, Outcome, Work
 from flagship.model_providers import Model, ModelError
 from flagship.observability import Telemetry, correlation, trace_id
-from flagship.policies import bind, guard, suspicious
+from flagship.policies import bind, guard, requests_balance_comparison, suspicious
 from flagship.protocols.a2a import A2AAgents, TransientAgentError
 from flagship.security import Subject
 from flagship.settings import RoutingPolicy
@@ -147,10 +147,10 @@ class Orchestrator:
                     requested_skills=intents,
                     **details,
                 )
-        if self.reason_accounts:
+        if self.reason_accounts and requests_balance_comparison(request.prompt):
             work = [
                 item.model_copy(update={"query": request.prompt})
-                if CAPABILITIES[item.skill].domain == "accounts"
+                if item.skill == "balance"
                 else item
                 for item in work
             ]

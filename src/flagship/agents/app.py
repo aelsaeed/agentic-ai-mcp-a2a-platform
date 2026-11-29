@@ -34,6 +34,7 @@ from flagship.contracts import Ask, Domain, Outcome, Skill, Work
 from flagship.http import BodyLimit, LinkBoundary, close_telemetry
 from flagship.model_providers import OpenAICompatible, model_provider
 from flagship.observability import Observe, Telemetry
+from flagship.policies import requests_balance_comparison
 from flagship.protocols.mcp import McpTools, attach_headers
 from flagship.security import LinkAuth, identity
 from flagship.settings import Settings
@@ -149,7 +150,13 @@ class DomainExecutor(AgentExecutor):
                     return
                 if selected is None:
                     raise ValueError("Expected a single supported skill")
-                work = selected.model_copy(update={"query": text}) if self.reasoner else selected
+                work = (
+                    selected.model_copy(update={"query": text})
+                    if self.reasoner
+                    and selected.skill == "balance"
+                    and requests_balance_comparison(text)
+                    else selected
+                )
             elif part.HasField("data") and current is None:
                 work = Work.model_validate(MessageToDict(part.data))
             else:

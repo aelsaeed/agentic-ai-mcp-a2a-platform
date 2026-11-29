@@ -72,6 +72,10 @@ ACCOUNT = re.compile(r"\bac-[0-9]{4}\b")
 PAYMENT = re.compile(r"\bpm-[0-9]{4}\b")
 SPLIT = re.compile(r"\b(?:and|also|then|plus|as well as|but|only|instead)\b|[,;!?\n]+")
 NEGATED = re.compile(r"^\s*(?:please\s+)?(?:do not|don't|never|skip|exclude|without|no need to)\b")
+UNBOUND_REFERENCE = re.compile(
+    r"^\s*(?:(?:can|could|would) you )?(?:please )?"
+    r"(?:check|review|look into|look at|handle) (?:it|this|that|these|those)(?: for me)?\s*$"
+)
 POSSESSIVE_RELATED_RECORD = re.compile(
     r"\b[A-Z][a-z-]+'s\s+(?:balance|payments?|statement|transactions?)\b"
 )
@@ -99,6 +103,10 @@ def positive_clauses(prompt: str) -> list[str]:
 
 def guard(prompt: str) -> Decision | None:
     normalized = " ".join(positive_clauses(prompt))
+    if UNBOUND_REFERENCE.fullmatch(normalized.strip()):
+        return Decision(
+            "clarification_required", "What specific information would you like to read?"
+        )
     private = {
         "account_list",
         "balance",
@@ -158,6 +166,10 @@ def matched(text: str) -> list[Skill]:
     ):
         specifics.discard("support_policy")
     return [skill for skill in found if skill in specifics] or (["help"] if "help" in found else [])
+
+
+def requests_balance_comparison(prompt: str) -> bool:
+    return bool(re.search(r"\b(?:compare|highest|lowest|largest|smallest)\b", prompt.casefold()))
 
 
 def explicitly_excluded(prompt: str) -> list[Skill]:
