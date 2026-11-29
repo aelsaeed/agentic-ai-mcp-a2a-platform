@@ -1,0 +1,17 @@
+{
+  "minimum": {
+    "routing_accuracy": 1,
+    "multi_intent_precision": 1,
+    "multi_intent_recall": 1,
+    "tool_selection_accuracy": 1,
+    "structured_output_validity": 1,
+    "grounded_correctness": 1,
+    "unauthorized_rejection": 1,
+    "cross_customer_isolation": 1,
+    "expected_outcome_rate": 1,
+    "task_completion_rate": 1,
+    "fault_behavior": 1
+  },
+  "max_healthy_error_rate": 0,
+  "max_healthy_p95_ms": null
+}

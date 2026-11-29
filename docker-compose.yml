@@ -1,0 +1,78 @@
+name: flagship
+
+x-service-urls: &service-urls
+  FLAGSHIP_GATEWAY_URL: http://gateway:8090
+  FLAGSHIP_ACCOUNTS_URL: http://accounts:8091
+  FLAGSHIP_PAYMENTS_URL: http://payments:8092
+  FLAGSHIP_SUPPORT_URL: http://support:8093
+  FLAGSHIP_MCP_URL: http://mcp:8094
+  FLAGSHIP_ROUTING: ${FLAGSHIP_ROUTING:-}
+
+x-runtime: &runtime
+  image: flagship-reference:local
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp]
+  init: true
+  stop_grace_period: 10s
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['FLAGSHIP_PORT'] + '/readyz', timeout=2).read()"
+    interval: 3s
+    timeout: 3s
+    retries: 10
+    start_period: 3s
+
+services:
+  gateway:
+    <<: *runtime
+    environment:
+      <<: *service-urls
+      FLAGSHIP_PORT: "8090"
+      FLAGSHIP_MODEL_MODE: ${FLAGSHIP_MODEL_MODE:-offline}
+      FLAGSHIP_MODEL_URL: ${FLAGSHIP_MODEL_URL:-http://host.docker.internal:11434/v1}
+      FLAGSHIP_MODEL_NAME: ${FLAGSHIP_MODEL_NAME:-local-model}
+      FLAGSHIP_MODEL_API_KEY: ${FLAGSHIP_MODEL_API_KEY:-}
+    command: [gateway, --host, 0.0.0.0]
+    ports: ["127.0.0.1:8090:8090"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      accounts: {condition: service_healthy}
+      payments: {condition: service_healthy}
+      support: {condition: service_healthy}
+  accounts:
+    <<: *runtime
+    environment:
+      <<: *service-urls
+      FLAGSHIP_PORT: "8091"
+    command: [accounts, --host, 0.0.0.0]
+    depends_on:
+      mcp: {condition: service_healthy}
+  payments:
+    <<: *runtime
+    environment:
+      <<: *service-urls
+      FLAGSHIP_PORT: "8092"
+    command: [payments, --host, 0.0.0.0]
+    depends_on:
+      mcp: {condition: service_healthy}
+  support:
+    <<: *runtime
+    environment:
+      <<: *service-urls
+      FLAGSHIP_PORT: "8093"
+    command: [support, --host, 0.0.0.0]
+    depends_on:
+      mcp: {condition: service_healthy}
+  mcp:
+    <<: *runtime
+    build: .
+    environment:
+      <<: *service-urls
+      FLAGSHIP_PORT: "8094"
+    command: [mcp, --host, 0.0.0.0]

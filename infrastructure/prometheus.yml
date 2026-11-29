@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: flagship
+    static_configs:
+      - targets: [gateway:8090]
+        labels: {service: gateway}
+      - targets: [accounts:8091]
+        labels: {service: accounts}
+      - targets: [payments:8092]
+        labels: {service: payments}
+      - targets: [support:8093]
+        labels: {service: support}
+      - targets: [mcp:8094]
+        labels: {service: mcp}
