@@ -53,7 +53,7 @@ async def test_failed_child_does_not_cancel_successful_sibling(monkeypatch) -> N
         settings = Settings()
         agents = A2AAgents(settings, LinkAuth("gateway", True), http, telemetry)
 
-        async def exchange(work, *args):
+        async def exchange(work, *args, **kwargs):
             if work.skill == "payment_limits":
                 raise RuntimeError("private-exception-detail")
             await asyncio.sleep(0.03)
@@ -98,7 +98,7 @@ async def test_retry_skips_sleep_when_the_failed_attempt_consumed_its_budget(mon
     async with httpx.AsyncClient(trust_env=False) as http:
         agents = A2AAgents(settings, LinkAuth("gateway", True), http, telemetry)
 
-        async def unavailable(*args):
+        async def unavailable(*args, **kwargs):
             raise TransientAgentError
 
         monkeypatch.setattr(agents, "exchange", unavailable)
@@ -111,3 +111,23 @@ async def test_retry_skips_sleep_when_the_failed_attempt_consumed_its_budget(mon
             ShortBudget(),
         )
     assert result.error == "deadline_exceeded" and result.attempts == 1
+
+
+async def test_outer_deadline_keeps_attempt_and_task_accounting(monkeypatch) -> None:
+    telemetry = Telemetry("test")
+    async with httpx.AsyncClient(trust_env=False) as http:
+        settings = Settings()
+        agents = A2AAgents(settings, LinkAuth("gateway", True), http, telemetry)
+
+        async def exchange(work, *args, on_task=None):
+            # The agent accepts the task, then the branch outlives the outer deadline,
+            # as a starved event loop can make it do.
+            on_task("task-accepted")
+            await asyncio.sleep(5)
+
+        monkeypatch.setattr(agents, "exchange", exchange)
+        service = Orchestrator(settings.routing, Offline(), agents, telemetry)
+        result = await service.ask(Ask(prompt="Show my balance", timeout_ms=300), PRIMARY_CUSTOMER)
+    outcome = result.results[0]
+    assert outcome.error == "deadline_exceeded"
+    assert (outcome.attempts, outcome.task_id) == (1, "task-accepted")

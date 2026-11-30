@@ -32,9 +32,8 @@ from flagship.agents.text import EXAMPLES, render, text_work
 from flagship.catalog import CAPABILITIES
 from flagship.contracts import Ask, Domain, Outcome, Skill, Work
 from flagship.http import BodyLimit, LinkBoundary, close_telemetry
-from flagship.model_providers import OpenAICompatible, model_provider
+from flagship.model_providers import ModelError, OpenAICompatible, model_provider
 from flagship.observability import Observe, Telemetry
-from flagship.policies import requests_balance_comparison
 from flagship.protocols.mcp import McpTools, attach_headers
 from flagship.security import LinkAuth, identity
 from flagship.settings import Settings
@@ -154,20 +153,22 @@ class DomainExecutor(AgentExecutor):
                     return
                 if selected is None:
                     raise ValueError("Expected a single supported skill")
-                work = (
-                    selected.model_copy(update={"query": text})
-                    if self.reasoner
-                    and selected.skill == "balance"
-                    and requests_balance_comparison(text)
-                    else selected
-                )
+                work = selected
+                if self.reasoner and selected.skill == "balance" and selected.account_id is None:
+                    # In model mode the semantic plan, not keywords, decides on a comparison.
+                    async with asyncio.timeout(claims.remaining()):
+                        plan = await self.reasoner.model.plan(text)
+                    if plan.comparison != "none":
+                        work = selected.model_copy(
+                            update={"query": text, "operation": plan.comparison}
+                        )
             elif part.HasField("data") and current is None:
                 work = Work.model_validate(MessageToDict(part.data))
             else:
                 raise ValueError("Unsupported message part")
             if CAPABILITIES[work.skill].domain != self.domain:
                 raise ValueError("Skill is outside this domain")
-        except (ValidationError, ValueError):
+        except (ValidationError, ValueError, ModelError, TimeoutError):
             await updater.reject(
                 updater.new_agent_message([a2a.Part(text="Unsupported or invalid request.")])
             )
@@ -182,8 +183,11 @@ class DomainExecutor(AgentExecutor):
                         and self.settings.fault_kind == "delay"
                     ):
                         await asyncio.sleep(self.settings.fault_delay_ms / 1000)
-                    if self.reasoner and work.query:
+                    if work.operation != "report" and self.reasoner:
                         result = await self.reasoner.execute(work, claims)
+                    elif work.operation != "report":
+                        # Never answer a planned comparison with a plain single-account read.
+                        result = Outcome(skill=work.skill, agent=self.domain, error="unsupported")
                     else:
                         result = await self.tools.use(work, claims)
             except TimeoutError:

@@ -2,6 +2,7 @@
 
 import asyncio
 import time
+from collections.abc import Callable
 from contextlib import aclosing
 from uuid import uuid4
 
@@ -96,7 +97,13 @@ def validate_outcome(result: Outcome, work: Work, domain: Domain, state: int) ->
     if state == a2a.TaskState.TASK_STATE_COMPLETED and result.evidence:
         tool = CAPABILITIES[work.skill].tool
         expected = Spending if work.skill == "spending" else RESULTS[tool]
-        if result.evidence.tool == tool and isinstance(result.evidence.data, expected):
+        planned = work.operation == "report" or (
+            # A planned comparison succeeds only with that analysis, citing the primary evidence.
+            result.analysis is not None
+            and result.analysis.operation == work.operation
+            and result.evidence in result.analysis.evidence
+        )
+        if planned and result.evidence.tool == tool and isinstance(result.evidence.data, expected):
             return
     if state == a2a.TaskState.TASK_STATE_FAILED and result.error:
         return
@@ -138,6 +145,8 @@ class A2AAgents:
         subject: Subject,
         deadline_ms: int,
         attempt_s: float,
+        *,
+        on_task: Callable[[str], None] | None = None,
     ) -> Outcome:
         task_id = ""
         state: int = a2a.TaskState.TASK_STATE_UNSPECIFIED
@@ -164,6 +173,8 @@ class A2AAgents:
                                     raise ValueError("Invalid task announcement")
                                 task_id = event.task.id
                                 state = event.task.status.state
+                                if on_task:
+                                    on_task(task_id)
                             elif event.HasField("artifact_update"):
                                 update = event.artifact_update
                                 if (

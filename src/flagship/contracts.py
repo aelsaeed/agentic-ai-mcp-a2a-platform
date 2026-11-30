@@ -46,12 +46,18 @@ class Ask(Contract):
     timeout_ms: Annotated[int, Field(ge=150, le=MAX_DEADLINE_MS, strict=True)] | None = None
 
 
+Operation = Literal["report", "highest_balance", "lowest_balance"]
+Comparison = Literal["none", "highest_balance", "lowest_balance"]
+
+
 class Work(Contract):
     skill: Skill
     account_id: AccountId | None = None
     payment_id: PaymentId | None = None
     topic: Topic = "general"
     query: Annotated[str, StringConstraints(min_length=1, max_length=1000)] | None = None
+    # Set by the planner. A non-report operation must return an analysis with that operation.
+    operation: Operation = "report"
 
 
 class Account(Contract):
@@ -126,7 +132,7 @@ class Evidence(Contract):
 
 class AgentAnswer(Contract):
     summary: str
-    operation: Literal["report", "highest_balance", "lowest_balance"]
+    operation: Operation
     evidence: Annotated[list[Evidence], Field(min_length=1, max_length=4)]
     executed_tools: Annotated[list[str], Field(min_length=1, max_length=4)]
 

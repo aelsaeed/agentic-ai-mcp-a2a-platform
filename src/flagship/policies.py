@@ -4,7 +4,12 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from flagship.contracts import Skill, Work
+from flagship.contracts import Comparison, Skill, Work
+
+# Skills that read one customer's private records. Policy and product reads are shared.
+PRIVATE_SKILLS: frozenset[Skill] = frozenset(
+    {"account_list", "balance", "transactions", "spending", "payment_status", "payment_limits"}
+)
 
 RULES: dict[Skill, re.Pattern[str]] = {
     "account_list": re.compile(
@@ -147,16 +152,8 @@ def refers_to_third_party(normalized: str, intents: list[Skill]) -> bool:
         return False
     if THIRD_PARTY_RECORD.search(normalized):
         return True
-    private = {
-        "account_list",
-        "balance",
-        "transactions",
-        "spending",
-        "payment_status",
-        "payment_limits",
-    }
     return bool(OTHER_CUSTOMER.search(normalized)) and bool(
-        private.intersection(intents) or RECORD_WORD.search(normalized)
+        PRIVATE_SKILLS.intersection(intents) or RECORD_WORD.search(normalized)
     )
 
 
@@ -212,8 +209,25 @@ def matched(text: str) -> list[Skill]:
     return [skill for skill in found if skill in specifics] or (["help"] if "help" in found else [])
 
 
-def requests_balance_comparison(prompt: str) -> bool:
-    return bool(re.search(r"\b(?:compare|highest|lowest|largest|smallest)\b", prompt.casefold()))
+def offline_comparison(prompt: str, intents: list[Skill]) -> Comparison:
+    """Deterministic-mode comparison detection. Model mode uses the semantic plan instead.
+
+    This vocabulary is intentionally small and documented as an offline limitation.
+    """
+    if "balance" not in intents:
+        return "none"
+    text = prompt.casefold()
+    if re.search(r"\b(?:lowest|smallest|least)\b", text):
+        return "lowest_balance"
+    if re.search(r"\b(?:compare|highest|largest|most)\b", text):
+        return "highest_balance"
+    return "none"
+
+
+def names_record(prompt: str) -> bool:
+    """Whether the request names an explicit synthetic account or payment identifier."""
+    text = prompt.casefold()
+    return bool(ACCOUNT.search(text) or PAYMENT.search(text))
 
 
 def explicitly_excluded(prompt: str) -> list[Skill]:

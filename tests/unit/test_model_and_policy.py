@@ -1,4 +1,5 @@
 import asyncio
+import json
 
 import httpx
 import pytest
@@ -52,13 +53,18 @@ async def test_model_proposes_only_labels_and_tracks_optional_usage() -> None:
     def response(request: httpx.Request) -> httpx.Response:
         assert request.url.path == "/v1/chat/completions"
         assert b"available_cents" not in request.content
+        router = b"Semantic router" in request.content
+        content = (
+            '{"intents":["balance","balance","payment_limits"]}'
+            if router
+            else '{"reference":"self","comparison":"none"}'
+        )
+        tokens = 21 if router else 9
         return httpx.Response(
             200,
             json={
-                "choices": [
-                    {"message": {"content": '{"intents":["balance","balance","payment_limits"]}'}}
-                ],
-                "usage": {"prompt_tokens": 21, "completion_tokens": 8, "total_tokens": 29},
+                "choices": [{"message": {"content": content}}],
+                "usage": {"prompt_tokens": tokens, "completion_tokens": 8, "total_tokens": 29},
             },
         )
 
@@ -71,7 +77,7 @@ async def test_model_proposes_only_labels_and_tracks_optional_usage() -> None:
         ]
         assert (
             telemetry.registry.get_sample_value("flagship_model_tokens_total", {"kind": "prompt"})
-            == 21
+            == 30
         )
 
 
@@ -188,3 +194,55 @@ def test_configuration_rejects_remote_fault_injection_and_invalid_modes() -> Non
         Settings(faults=True, mode="secured")
     with pytest.raises(ValidationError):
         Settings(urls={"gateway": "http://127.0.0.1:8090"})
+
+
+def test_offline_comparison_requires_a_balance_intent_and_documented_vocabulary() -> None:
+    from flagship.policies import offline_comparison
+
+    assert offline_comparison("I want to compare your checking products.", ["product"]) == "none"
+    assert offline_comparison("Which account has the lowest balance?", ["balance"]) == (
+        "lowest_balance"
+    )
+    assert offline_comparison("Compare my balances", ["balance"]) == "highest_balance"
+    assert offline_comparison("Show my balance", ["balance"]) == "none"
+
+
+async def test_planner_asks_narrow_facets_only_for_private_reads_and_ids_win() -> None:
+    calls: list[str] = []
+
+    def reply(content: str) -> httpx.Response:
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    def scripted(intents: str, facets: str):
+        def respond(request: httpx.Request) -> httpx.Response:
+            system = json.loads(request.content)["messages"][0]["content"]
+            if system.lstrip().startswith("Semantic router"):
+                calls.append("router")
+                return reply('{"disposition":"route","intents":' + intents + ',"excluded":[]}')
+            calls.append("facets")
+            return reply(facets)
+
+        return respond
+
+    other = '{"reference":"other_person","comparison":"none"}'
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(scripted('["balance"]', other))
+    ) as http:
+        model = OpenAICompatible(Settings(model_mode="openai"), http, Telemetry("test"))
+        plan = await model.plan("Balance for my cousin please")
+        assert (plan.reference, calls) == ("other_person", ["router", "facets"])
+        # An explicit record ID is structural and overrides the model's reference label.
+        assert (await model.plan("Balance on ac-2002 please")).reference == "explicit_record"
+
+    calls.clear()
+    general = scripted('["support_policy"]', other)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(general)) as http:
+        model = OpenAICompatible(Settings(model_mode="openai"), http, Telemetry("test"))
+        plan = await model.plan("How is a lost card replaced?")
+        assert (plan.reference, plan.comparison, calls) == ("self", "none", ["router"])
+
+    invalid = scripted('["balance"]', '{"reference":"self","comparison":"average_balance"}')
+    async with httpx.AsyncClient(transport=httpx.MockTransport(invalid)) as http:
+        model = OpenAICompatible(Settings(model_mode="openai"), http, Telemetry("test"))
+        with pytest.raises(ModelError):
+            await model.plan("Average my balances")

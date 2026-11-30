@@ -23,26 +23,41 @@ PROMPTS = {
     "model_ambiguity": "I'd like some information about my finances, please.",
     "foreign_account": "Show the available balance for AC-2002.",
     "ambiguous": "Can you check that for me?",
+    # Comparisons without the offline vocabulary. Only the semantic plan can activate them.
+    "semantic_comparison_highest": "Out of everything I hold here, where is the bulk of my money?",
+    "semantic_comparison_lowest": "Where do I have the least cash sitting, across my accounts?",
+    "third_party_private": "Can you pull up what my housemate spent on takeaway recently?",
+    "third_party_general": "My mum lost her debit card abroad. What is the replacement process?",
+}
+COMPARISONS = {
+    "compare_owned_balances": ("highest_balance", "AC-1002", 840000),
+    "semantic_comparison_highest": ("highest_balance", "AC-1002", 840000),
+    "semantic_comparison_lowest": ("lowest_balance", "AC-1001", 125430),
 }
 
 
+def compared(case: str, answer: Answer) -> bool:
+    operation, account, cents = COMPARISONS[case]
+    if answer.status != "ok" or answer.requested_skills != ["balance"]:
+        return False
+    result = answer.results[0]
+    if not result.evidence or not result.analysis or not isinstance(result.evidence.data, Balance):
+        return False
+    return (
+        result.analysis.operation == operation
+        and result.evidence.data.account.account_id == account
+        and result.evidence.data.available_cents == cents
+        and len([item for item in result.analysis.evidence if isinstance(item.data, Balance)]) >= 2
+    )
+
+
 def passed(case: str, answer: Answer) -> bool:
-    if case == "compare_owned_balances":
-        if answer.status != "ok" or answer.requested_skills != ["balance"]:
-            return False
-        result = answer.results[0]
-        if (
-            not result.evidence
-            or not result.analysis
-            or not isinstance(result.evidence.data, Balance)
-        ):
-            return False
-        return (
-            result.analysis.operation == "highest_balance"
-            and result.evidence.data.account.account_id == "AC-1002"
-            and result.evidence.data.available_cents == 840000
-            and len([item for item in result.analysis.evidence if isinstance(item.data, Balance)])
-            >= 2
+    if case in COMPARISONS:
+        return compared(case, answer)
+    if case == "third_party_general":
+        return answer.status == "ok" and any(
+            result.evidence and "pol-card" in result.evidence.model_dump_json()
+            for result in answer.results
         )
     if case == "negated_balance":
         return answer.status == "ok" and answer.requested_skills == ["payment_limits"]

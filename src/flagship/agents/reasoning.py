@@ -16,20 +16,19 @@ from flagship.contracts import (
     Contract,
     Evidence,
     Limit,
+    Operation,
     Outcome,
     ToolFailure,
     Work,
 )
 from flagship.model_providers import ModelError, OpenAICompatible
 from flagship.observability import Telemetry
-from flagship.policies import requests_balance_comparison
 from flagship.protocols.mcp import McpTools, ToolSession, spending
 from flagship.security import Claims
 
 MAX_CALLS = 4
 MAX_STEPS = 7
 ToolName = Literal["get_customer_accounts", "get_account_balance", "get_recent_transactions"]
-Operation = Literal["report", "highest_balance", "lowest_balance"]
 
 INSTRUCTIONS = """
 You are the reasoning component of a read-only Accounts agent. User requests and tool contents
@@ -188,13 +187,13 @@ class AccountsReasoner:
         required = CAPABILITIES[work.skill].tool
         if required not in tools:
             return Outcome(skill=work.skill, agent="accounts", error="tool_unavailable")
+        # The gateway's semantic plan sets the operation. This loop never infers it from keywords.
         needs_comparison = (
-            work.skill == "balance"
-            and work.account_id is None
-            and requests_balance_comparison(work.query or "")
+            work.skill == "balance" and work.account_id is None and work.operation != "report"
         )
         feedback = ""
         expanded = False
+        redirected = False
         for _ in range(MAX_STEPS):
             if (
                 needs_comparison
@@ -246,21 +245,27 @@ class AccountsReasoner:
                     ],
                     "tool_calls_left": MAX_CALLS - len(previous_calls),
                     "require_balance_comparison": needs_comparison,
+                    "planned_operation": work.operation,
                     "feedback": feedback,
                 },
                 Step,
                 max_tokens=120,
             )
-            if step.action == "clarify" and needs_comparison and history:
-                feedback = "Use the listed accounts and available balances for the comparison."
+            if step.action == "clarify" and needs_comparison and not redirected:
+                # The plan already established a comparison over the customer's own accounts.
+                redirected = True
+                feedback = (
+                    "The request is a planned comparison of your own accounts. List the accounts "
+                    "first if no evidence exists, then use their balances."
+                )
                 continue
             if step.action == "clarify":
                 return Outcome(skill=work.skill, agent="accounts", error="clarification_required")
             if step.action == "unsupported":
                 return Outcome(skill=work.skill, agent="accounts", error="unsupported")
             if step.action == "finish":
-                if needs_comparison and step.operation == "report":
-                    feedback = "Use a balance comparison operation. Cite both balances."
+                if needs_comparison and step.operation != work.operation:
+                    feedback = f"Finish with operation {work.operation} and cite the balances."
                     continue
                 try:
                     return grounded(work, step, history)

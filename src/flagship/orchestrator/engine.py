@@ -10,7 +10,7 @@ from flagship.catalog import CAPABILITIES
 from flagship.contracts import Answer, Ask, Outcome, Work
 from flagship.model_providers import Model, ModelError
 from flagship.observability import Telemetry, correlation, trace_id
-from flagship.policies import bind, guard, requests_balance_comparison, suspicious
+from flagship.policies import PRIVATE_SKILLS, bind, guard, names_record, suspicious
 from flagship.protocols.a2a import A2AAgents, TransientAgentError
 from flagship.security import Subject
 from flagship.settings import RoutingPolicy
@@ -19,6 +19,17 @@ from flagship.settings import RoutingPolicy
 class Identifiers(TypedDict):
     correlation_id: str
     trace_id: str
+
+
+@dataclass
+class Progress:
+    """Delegation accounting that survives cancellation of the branch by the outer deadline."""
+
+    attempts: int = 0
+    task_id: str | None = None
+
+    def accepted(self, task_id: str) -> None:
+        self.task_id = task_id
 
 
 @dataclass(frozen=True)
@@ -54,9 +65,12 @@ class Orchestrator:
         self.agents = agents
         self.telemetry = telemetry
 
-    async def delegate(self, work: Work, subject: Subject, budget: Budget) -> Outcome:
+    async def delegate(
+        self, work: Work, subject: Subject, budget: Budget, progress: Progress | None = None
+    ) -> Outcome:
         policy = self.routing
         domain = CAPABILITIES[work.skill].domain
+        progress = progress or Progress()
         attempts = 0
         error = "agent_unavailable"
         for index in range(policy.retries + 1):
@@ -67,6 +81,7 @@ class Orchestrator:
             if index:
                 self.telemetry.retries.labels(domain).inc()
             attempts += 1
+            progress.attempts = attempts
             try:
                 outcome = await self.agents.exchange(
                     work,
@@ -74,6 +89,7 @@ class Orchestrator:
                     subject,
                     budget.deadline_ms,
                     min(remaining, policy.attempt_ms / 1000),
+                    on_task=progress.accepted,
                 )
                 return outcome.model_copy(update={"attempts": attempts})
             except TransientAgentError:
@@ -132,6 +148,38 @@ class Orchestrator:
                     else "This request is outside Harbor's read-only skills."
                 )
                 return Answer(status=status, message=message, **details)
+            # Trusted handling of the semantic plan. The plan can narrow or stop work, but
+            # identity, tools and ownership checks stay with the server.
+            if (
+                plan.reference == "other_person"
+                and PRIVATE_SKILLS.intersection(intents)
+                and not names_record(request.prompt)
+            ):
+                return Answer(
+                    status="clarification_required",
+                    message="Harbor reads only your own records. Ask about your own account or "
+                    "name one of your account or payment IDs.",
+                    requested_skills=intents,
+                    **details,
+                )
+            # A comparison spans all of the customer's accounts. With an explicit ID the
+            # request is an ordinary read that the data layer scopes.
+            comparison = (
+                plan.comparison
+                if "balance" in intents and not names_record(request.prompt)
+                else "none"
+            )
+            if comparison != "none":
+                if not self.reason_accounts:
+                    return Answer(
+                        status="unsupported",
+                        message="Comparing accounts needs the model-backed Accounts workflow. "
+                        "Ask for a specific account's balance instead.",
+                        requested_skills=intents,
+                        **details,
+                    )
+                # The comparison lists accounts itself, so a separate list would be redundant.
+                intents = ["balance", *(i for i in intents if i not in ("balance", "account_list"))]
             if len(intents) > self.routing.max_skills:
                 return Answer(
                     status="clarification_required",
@@ -139,7 +187,12 @@ class Orchestrator:
                     requested_skills=intents,
                     **details,
                 )
-            work, decision = bind(request.prompt, intents)
+            if comparison == "none":
+                work, decision = bind(request.prompt, intents)
+            else:
+                # The comparison itself needs no binding; other reads still do.
+                others = intents[1:]
+                work, decision = bind(request.prompt, others) if others else ([], None)
             if decision is not None:
                 return Answer(
                     status=decision.status,
@@ -147,16 +200,13 @@ class Orchestrator:
                     requested_skills=intents,
                     **details,
                 )
-        if self.reason_accounts and requests_balance_comparison(request.prompt):
-            work = [
-                item.model_copy(update={"query": request.prompt})
-                if item.skill == "balance"
-                else item
-                for item in work
-            ]
+            if comparison != "none":
+                # Single-account binding rules do not apply to a planned comparison.
+                work.insert(0, Work(skill="balance", query=request.prompt, operation=comparison))
         gate = asyncio.Semaphore(self.routing.parallel)
+        progress = [Progress() for _ in work]
 
-        async def delegate(item: Work) -> Outcome:
+        async def delegate(item: Work, tracked: Progress) -> Outcome:
             async with gate:
                 domain = CAPABILITIES[item.skill].domain
                 if domain not in self.routing.enabled_domains:
@@ -165,7 +215,7 @@ class Orchestrator:
                     )
                 with self.telemetry.span("route.branch", {"agent.skill": item.skill}):
                     try:
-                        outcome = await self.delegate(item, subject, budget)
+                        outcome = await self.delegate(item, subject, budget, tracked)
                     except Exception as error:
                         self.telemetry.failure("agent_unexpected_error", error)
                         return Outcome(skill=item.skill, agent=domain, error="agent_unavailable")
@@ -177,9 +227,13 @@ class Orchestrator:
         try:
             async with asyncio.timeout(budget.remaining(reserve=False)):
                 async with asyncio.TaskGroup() as group:
-                    tasks = [group.create_task(delegate(item)) for item in work]
+                    tasks = [
+                        group.create_task(delegate(item, tracked))
+                        for item, tracked in zip(work, progress, strict=True)
+                    ]
         except TimeoutError:
             self.telemetry.timeouts.labels("gateway").inc()
+        # A branch cancelled by the outer deadline keeps the attempts and task it started.
         results = [
             task.result()
             if not task.cancelled()
@@ -187,9 +241,10 @@ class Orchestrator:
                 skill=item.skill,
                 agent=CAPABILITIES[item.skill].domain,
                 error="deadline_exceeded",
-                attempts=0,
+                attempts=tracked.attempts,
+                task_id=tracked.task_id,
             )
-            for item, task in zip(work, tasks, strict=True)
+            for item, task, tracked in zip(work, tasks, progress, strict=True)
         ]
         for result in results:
             self.telemetry.routing.labels(result.skill, result.error or "ok").inc()

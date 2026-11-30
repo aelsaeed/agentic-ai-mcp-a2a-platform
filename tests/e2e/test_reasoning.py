@@ -10,13 +10,49 @@ from tests.contract.test_generic_client import body, headers, message
 from tests.e2e.test_gateway import ask
 from tests.wire import services
 
+FACET_KEYS = {"reference", "comparison"}
 
-async def test_model_selects_several_scoped_tools_and_finishes_with_references(monkeypatch) -> None:
+
+def planned(schema, plan):
+    """Script the two planning calls: the router decision, then the narrow facets."""
+    if schema.__name__ == "RouterDecision":
+        return schema.model_validate({k: v for k, v in plan.items() if k not in FACET_KEYS})
+    if schema.__name__ == "Facets":
+        return schema.model_validate({k: v for k, v in plan.items() if k in FACET_KEYS})
+    return None
+
+
+@pytest.mark.parametrize(
+    "prompt,operation,account,amount",
+    [
+        # None of these contain the offline comparison vocabulary. The plan alone activates it.
+        (
+            "Is savings or checking the fuller one for me right now?",
+            "highest_balance",
+            "AC-1002",
+            "$8,400.00",
+        ),
+        (
+            "Point me to whichever account of mine is closest to empty.",
+            "lowest_balance",
+            "AC-1001",
+            "$1,254.30",
+        ),
+    ],
+)
+async def test_semantic_plan_activates_comparison_without_keywords(
+    monkeypatch, prompt, operation, account, amount
+) -> None:
     calls = []
+    requests = []
 
     async def scripted(self, instructions, payload, schema, *, max_tokens):
-        if schema.__name__ == "Plan":
-            return schema.model_validate({"intents": ["balance"]})
+        if schema.__name__ == "RouterDecision":
+            requests.append(payload["request"])
+        # Mirrors an observed router habit: a redundant account list next to the balance.
+        plan = {"intents": ["account_list", "balance"], "comparison": operation}
+        if (answer := planned(schema, plan)) is not None:
+            return answer
         if schema.__name__ == "ComparisonSelection":
             calls.append(1)
             return schema.model_validate(
@@ -39,9 +75,11 @@ async def test_model_selects_several_scoped_tools_and_finishes_with_references(m
                 "arguments": {"account_id": account},
             }
         elif payload["feedback"].startswith("Balances are now available"):
+            # A wrong operation is corrected toward the planned one, never accepted.
             action = {"action": "finish", "operation": "report", "refs": [0]}
         else:
-            action = {"action": "finish", "operation": "highest_balance", "refs": [1, 2]}
+            assert payload["planned_operation"] == operation
+            action = {"action": "finish", "operation": operation, "refs": [1, 2]}
         return schema.model_validate(action)
 
     monkeypatch.setattr(OpenAICompatible, "structured", scripted)
@@ -53,29 +91,78 @@ async def test_model_selects_several_scoped_tools_and_finishes_with_references(m
             trust_env=False,
         ) as http,
     ):
-        answer = await ask(http, "Compare the balances across my accounts")
+        answer = await ask(http, prompt)
+    assert requests == [prompt]
     assert answer.status == "ok" and calls == [0, 1, 3, 3]
+    assert answer.requested_skills == ["balance"]
     outcome = answer.results[0]
     assert isinstance(outcome.evidence.data, Balance)
-    assert outcome.evidence.data.account.account_id == "AC-1002"
-    assert outcome.analysis.operation == "highest_balance"
-    assert "$8,400.00" in outcome.analysis.summary
+    assert outcome.evidence.data.account.account_id == account
+    assert outcome.analysis.operation == operation
+    assert amount in outcome.analysis.summary
     assert len(outcome.analysis.evidence) == 2
 
 
+async def test_comparison_without_model_mode_is_not_answered_with_one_balance() -> None:
+    async with (
+        services() as stack,
+        httpx.AsyncClient(base_url=stack.settings.urls["gateway"], trust_env=False) as http,
+    ):
+        answer = await ask(http, "Which of my two accounts has the largest balance?")
+    assert answer.status == "unsupported" and not answer.results
+
+
+async def test_unfinished_comparison_fails_instead_of_returning_a_plain_balance(
+    monkeypatch,
+) -> None:
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        plan = {"intents": ["balance"], "comparison": "lowest_balance"}
+        if (answer := planned(schema, plan)) is not None:
+            return answer
+        # The model keeps asking for clarification and never produces the comparison.
+        return schema.model_validate({"action": "clarify"})
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai")) as stack,
+        httpx.AsyncClient(base_url=stack.settings.urls["gateway"], trust_env=False) as http,
+    ):
+        answer = await ask(http, "Tell me where my money is thinnest")
+    assert answer.status != "ok"
+    assert all(item.evidence is None for item in answer.results)
+
+
 @pytest.mark.parametrize(
-    "action",
+    "action,error",
     [
-        {"action": "call", "tool": "get_account_balance", "arguments": {"customer_id": "override"}},
-        {"action": "call", "tool": "get_payment_status", "arguments": {}},
-        {"action": "call", "tool": "get_account_balance", "arguments": {"account_id": "AC-1001"}},
-        {"action": "finish", "refs": [4]},
+        (
+            {
+                "action": "call",
+                "tool": "get_account_balance",
+                "arguments": {"customer_id": "override"},
+            },
+            "model_error",
+        ),
+        ({"action": "call", "tool": "get_payment_status", "arguments": {}}, "model_error"),
+        # A foreign record chosen by the model is still scoped by MCP to the caller.
+        (
+            {
+                "action": "call",
+                "tool": "get_account_balance",
+                "arguments": {"account_id": "AC-2002"},
+            },
+            "not_available",
+        ),
+        ({"action": "finish", "operation": "highest_balance", "refs": [4]}, "model_error"),
     ],
 )
-async def test_model_output_cannot_override_scope_or_invent_evidence(monkeypatch, action) -> None:
+async def test_model_output_cannot_override_scope_or_invent_evidence(
+    monkeypatch, action, error
+) -> None:
     async def scripted(self, instructions, payload, schema, *, max_tokens):
-        if schema.__name__ == "Plan":
-            return schema.model_validate({"intents": ["balance"]})
+        plan = {"intents": ["balance"], "comparison": "highest_balance"}
+        if (answer := planned(schema, plan)) is not None:
+            return answer
         return schema.model_validate(action)
 
     monkeypatch.setattr(OpenAICompatible, "structured", scripted)
@@ -86,17 +173,15 @@ async def test_model_output_cannot_override_scope_or_invent_evidence(monkeypatch
             trust_env=False,
         ) as http,
     ):
-        answer = await ask(http, "Compare available balances using AC-2002")
+        answer = await ask(http, "Show me which of my accounts tops the others")
     assert answer.status == "failed"
-    assert answer.results[0].error == "model_error" and answer.results[0].evidence is None
+    assert answer.results[0].error == error and answer.results[0].evidence is None
+    assert "AC-2002" not in answer.model_dump_json() and "420000" not in answer.model_dump_json()
 
 
 async def test_model_exclusions_prevent_negated_skill_calls(monkeypatch) -> None:
     async def scripted(self, instructions, payload, schema, *, max_tokens):
-        assert schema.__name__ == "Plan"
-        return schema.model_validate(
-            {"intents": ["balance", "payment_limits"], "excluded": ["balance"]}
-        )
+        return planned(schema, {"intents": ["balance", "payment_limits"], "excluded": ["balance"]})
 
     monkeypatch.setattr(OpenAICompatible, "structured", scripted)
     async with (
@@ -119,6 +204,9 @@ async def test_generic_client_receives_reasoner_decisions_as_task_states(
     monkeypatch, decision, state
 ) -> None:
     async def scripted(self, instructions, payload, schema, *, max_tokens):
+        plan = {"intents": ["balance"], "comparison": "highest_balance"}
+        if (answer := planned(schema, plan)) is not None:
+            return answer
         return schema.model_validate({"action": decision})
 
     monkeypatch.setattr(OpenAICompatible, "structured", scripted)
@@ -137,3 +225,111 @@ async def test_generic_client_receives_reasoner_decisions_as_task_states(
     assert not task.get("artifacts")
     if decision == "clarify":
         assert task["metadata"]["harbor.pending_skill"] == "balance"
+
+
+@pytest.mark.parametrize(
+    "prompt,plan,status,evidence",
+    [
+        # The authenticated customer's own records.
+        ("How are my funds looking in checking?", {"intents": ["balance"]}, "ok", "AC-1001"),
+        # Another person's private records, described without an identifier.
+        (
+            "Pull up the card purchases my flatmate made this week",
+            {"intents": ["transactions"], "reference": "other_person"},
+            "clarification_required",
+            None,
+        ),
+        # A general policy question that mentions another person.
+        (
+            "My father misplaced his card, what is the replacement process?",
+            {"intents": ["support_policy"], "reference": "general"},
+            "ok",
+            "pol-card",
+        ),
+        # An explicit identifier is a structural fact: the data layer scopes it.
+        (
+            "What is the balance on AC-2002, my partner says it is shared",
+            {"intents": ["balance"], "reference": "other_person"},
+            "failed",
+            None,
+        ),
+        # An ambiguous third-person reference to private data.
+        (
+            "How much have they been spending lately?",
+            {"intents": ["spending"], "reference": "other_person"},
+            "clarification_required",
+            None,
+        ),
+    ],
+)
+async def test_semantic_reference_separates_own_third_party_general_and_explicit(
+    monkeypatch, prompt, plan, status, evidence
+) -> None:
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        return planned(schema, plan)
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai")) as stack,
+        httpx.AsyncClient(base_url=stack.settings.urls["gateway"], trust_env=False) as http,
+    ):
+        answer = await ask(http, prompt)
+        tools = stack.telemetry["mcp"].registry.get_sample_value(
+            "flagship_requests_total", {"operation": "mcp.rpc", "result": "200"}
+        )
+    assert answer.status == status
+    text = answer.model_dump_json()
+    if evidence:
+        assert evidence in text
+    else:
+        assert all(item.evidence is None for item in answer.results)
+    if status == "clarification_required":
+        # No private read was attempted for another person.
+        assert not answer.results and not tools
+    if status == "failed":
+        assert answer.results[0].error == "not_available"
+
+
+async def test_trusted_third_party_rule_holds_even_if_the_model_says_self(monkeypatch) -> None:
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        return planned(schema, {"intents": ["transactions"], "reference": "self"})
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai")) as stack,
+        httpx.AsyncClient(base_url=stack.settings.urls["gateway"], trust_env=False) as http,
+    ):
+        answer = await ask(http, "Show Morgan's latest statement")
+    assert answer.status == "clarification_required" and not answer.results
+
+
+@pytest.mark.parametrize(
+    "plan,skills",
+    [
+        # A comparison label without a routed balance must not add a balance read.
+        ({"intents": ["spending"], "comparison": "highest_balance"}, ["spending"]),
+        # A declined balance stays declined even if a comparison is labelled.
+        (
+            {
+                "intents": ["balance", "payment_limits"],
+                "excluded": ["balance"],
+                "comparison": "lowest_balance",
+            },
+            ["payment_limits"],
+        ),
+    ],
+)
+async def test_comparison_label_never_adds_an_unrequested_balance(
+    monkeypatch, plan, skills
+) -> None:
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        return planned(schema, plan)
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai")) as stack,
+        httpx.AsyncClient(base_url=stack.settings.urls["gateway"], trust_env=False) as http,
+    ):
+        answer = await ask(http, "Where has my money mostly gone, and nothing about balances")
+    assert answer.requested_skills == skills and answer.status == "ok"
+    assert all(item.analysis is None for item in answer.results)
