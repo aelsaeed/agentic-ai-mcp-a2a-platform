@@ -10,7 +10,7 @@ from flagship.catalog import CAPABILITIES
 from flagship.contracts import Answer, Ask, Outcome, Work
 from flagship.model_providers import Model, ModelError
 from flagship.observability import Telemetry, correlation, trace_id
-from flagship.policies import PRIVATE_SKILLS, bind, guard, names_record, suspicious
+from flagship.policies import PRIVATE_SKILLS, bind, guard, suspicious, third_party_signal
 from flagship.protocols.a2a import A2AAgents, TransientAgentError
 from flagship.security import Subject
 from flagship.settings import RoutingPolicy
@@ -149,24 +149,11 @@ class Orchestrator:
                 )
                 return Answer(status=status, message=message, **details)
             # Trusted handling of the semantic plan. The plan can narrow or stop work, but
-            # identity, tools and ownership checks stay with the server.
-            if (
-                plan.reference == "other_person"
-                and PRIVATE_SKILLS.intersection(intents)
-                and not names_record(request.prompt)
-            ):
-                return Answer(
-                    status="clarification_required",
-                    message="Harbor reads only your own records. Ask about your own account or "
-                    "name one of your account or payment IDs.",
-                    requested_skills=intents,
-                    **details,
-                )
-            # A comparison spans all of the customer's accounts. With an explicit ID the
-            # request is an ordinary read that the data layer scopes.
+            # identity, tools and ownership checks stay with the server. Offline mode
+            # declines comparisons. Model mode refines an account read into one.
             comparison = (
                 plan.comparison
-                if "balance" in intents and not names_record(request.prompt)
+                if not self.reason_accounts or {"balance", "account_list"}.intersection(intents)
                 else "none"
             )
             if comparison != "none":
@@ -203,6 +190,25 @@ class Orchestrator:
             if comparison != "none":
                 # Single-account binding rules do not apply to a planned comparison.
                 work.insert(0, Work(skill="balance", query=request.prompt, operation=comparison))
+            # Another person's private records are refused per read. Only a read bound to an
+            # explicit record ID proceeds, and the data layer scopes it to this customer. An
+            # ID elsewhere in the request does not exempt other reads.
+            third_party = plan.reference == "other_person" or third_party_signal(
+                request.prompt, intents
+            )
+            unbound = [
+                item
+                for item in work
+                if item.skill in PRIVATE_SKILLS and not (item.account_id or item.payment_id)
+            ]
+            if third_party and unbound:
+                return Answer(
+                    status="clarification_required",
+                    message="Harbor reads only your own records. Ask about your own account or "
+                    "name one of your account or payment IDs.",
+                    requested_skills=intents,
+                    **details,
+                )
         gate = asyncio.Semaphore(self.routing.parallel)
         progress = [Progress() for _ in work]
 

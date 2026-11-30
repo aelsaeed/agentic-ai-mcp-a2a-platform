@@ -196,18 +196,32 @@ def test_configuration_rejects_remote_fault_injection_and_invalid_modes() -> Non
         Settings(urls={"gateway": "http://127.0.0.1:8090"})
 
 
-def test_offline_comparison_requires_a_balance_intent_and_documented_vocabulary() -> None:
+@pytest.mark.parametrize(
+    "prompt,expected",
+    [
+        # Selections among the customer's own accounts by amount.
+        ("Which of my accounts holds the least?", "lowest_balance"),
+        ("Which one of my accounts has the most money in it?", "highest_balance"),
+        ("Between my two accounts, which has more cash?", "highest_balance"),
+        ("Compare my balances", "highest_balance"),
+        # Ordinary uses of the same words are not comparisons (D3).
+        ("What's my balance and the most I can send in a day?", "none"),
+        ("Show my balance and my most recent purchases", "none"),
+        ("Show my balance, at least for checking", "none"),
+        ("I want to compare your checking products.", "none"),
+        ("Which accounts do you offer with the lowest fees?", "none"),
+        ("List all my accounts", "none"),
+    ],
+)
+def test_offline_comparison_is_structural_and_ignores_ordinary_superlatives(
+    prompt, expected
+) -> None:
     from flagship.policies import offline_comparison
 
-    assert offline_comparison("I want to compare your checking products.", ["product"]) == "none"
-    assert offline_comparison("Which account has the lowest balance?", ["balance"]) == (
-        "lowest_balance"
-    )
-    assert offline_comparison("Compare my balances", ["balance"]) == "highest_balance"
-    assert offline_comparison("Show my balance", ["balance"]) == "none"
+    assert offline_comparison(prompt, offline_intents(prompt)) == expected
 
 
-async def test_planner_asks_narrow_facets_only_for_private_reads_and_ids_win() -> None:
+async def test_planner_asks_narrow_facets_only_for_private_reads() -> None:
     calls: list[str] = []
 
     def reply(content: str) -> httpx.Response:
@@ -231,8 +245,9 @@ async def test_planner_asks_narrow_facets_only_for_private_reads_and_ids_win() -
         model = OpenAICompatible(Settings(model_mode="openai"), http, Telemetry("test"))
         plan = await model.plan("Balance for my cousin please")
         assert (plan.reference, calls) == ("other_person", ["router", "facets"])
-        # An explicit record ID is structural and overrides the model's reference label.
-        assert (await model.plan("Balance on ac-2002 please")).reference == "explicit_record"
+        # An ID elsewhere in the text no longer overrides the model's reference judgement.
+        # Trusted code exempts only reads bound to an explicit ID, after binding.
+        assert (await model.plan("Balance for my cousin and PM-1001")).reference == "other_person"
 
     calls.clear()
     general = scripted('["support_policy"]', other)

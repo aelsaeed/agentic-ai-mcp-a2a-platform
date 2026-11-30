@@ -14,9 +14,9 @@ from flagship.observability import Telemetry
 from flagship.policies import (
     PRIVATE_SKILLS,
     explicitly_excluded,
-    names_record,
     offline_comparison,
     offline_intents,
+    third_party_signal,
 )
 from flagship.settings import Settings
 
@@ -65,7 +65,7 @@ class Offline:
         intents = offline_intents(prompt)
         return Plan(
             intents=intents,
-            reference="explicit_record" if names_record(prompt) else "self",
+            reference="other_person" if third_party_signal(prompt, intents) else "self",
             comparison=offline_comparison(prompt, intents),
         )
 
@@ -128,17 +128,22 @@ class OpenAICompatible:
         intents = [label for label in dict.fromkeys(answer.intents) if label not in excluded]
         facets = Facets()
         if answer.disposition == "route" and PRIVATE_SKILLS.intersection(intents):
-            # A separate narrow question: a small model judges one thing at a time more reliably.
-            facets = await self.structured(FACETS, {"request": prompt}, Facets, max_tokens=40)
+            facets = await self.facets(prompt)
         return Plan(
             disposition=answer.disposition,
             intents=intents,
             excluded=list(dict.fromkeys(answer.excluded)),
-            # An explicit ID in the text is a structural fact, not a model judgement.
-            reference="explicit_record" if names_record(prompt) else facets.reference,
-            # A comparison refines a balance read that the router chose. It never adds one.
-            comparison=facets.comparison if "balance" in intents else "none",
+            # Explicit IDs are applied per read by trusted code after binding, never here.
+            reference=facets.reference,
+            # A comparison refines an account read the router chose. It never adds one.
+            comparison=(
+                facets.comparison if {"balance", "account_list"}.intersection(intents) else "none"
+            ),
         )
+
+    async def facets(self, prompt: str) -> Facets:
+        """A separate narrow question: a small model judges one thing at a time more reliably."""
+        return await self.structured(FACETS, {"request": prompt}, Facets, max_tokens=40)
 
     async def structured[T: Contract](
         self,

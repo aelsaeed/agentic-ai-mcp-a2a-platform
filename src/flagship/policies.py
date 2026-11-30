@@ -109,6 +109,42 @@ THIRD_PARTY_RECORD = re.compile(
     rf"|\b{RECORD}\b.{{0,40}}\b(?:of|for|belonging to|owned by|from)\s+(?:my|our|a)\s+{RELATION}\b"
 )
 RECORD_WORD = re.compile(rf"\b{RECORD}\b")
+# "my brother", "our business partner": a relation the customer names. Possessives are
+# handled by THIRD_PARTY_RECORD. The preceding word decides whether the relation is a payee.
+RELATION_MENTION = re.compile(
+    rf"(?:\b(?P<before>[a-z']+)\s+)?\b(?:my|our)\s+(?:[a-z-]+\s+)?{RELATION}\b(?!')"
+)
+TRANSFER_WORDS = frozenset(
+    {
+        "to",
+        "from",
+        "with",
+        "paid",
+        "pay",
+        "sent",
+        "send",
+        "owe",
+        "owed",
+        "gave",
+        "give",
+        "transferred",
+        "refunded",
+        "repaid",
+        "reimbursed",
+    }
+)
+# Offline comparison detection is structural: a selection among the customer's accounts plus
+# a superlative, or a comparative about money. Ordinary uses such as "the most I can send" or
+# "the most recent transactions" do not select among accounts.
+ACCOUNT_SELECTION = re.compile(
+    r"\b(?:which|whichever)\b(?:\s+[a-z']+){0,4}?\s+accounts?\b"
+    r"|\b(?:my|both|two|all)\s+(?:of\s+my\s+)?(?:two\s+)?accounts\b"
+)
+SUPERLATIVE_HIGH = re.compile(r"\b(?:most|highest|largest|biggest|fullest)\b")
+SUPERLATIVE_LOW = re.compile(r"\b(?:least|lowest|smallest|emptiest)\b")
+COMPARATIVE_HIGH = re.compile(r"\b(?:more|higher|larger|bigger)\b")
+COMPARATIVE_LOW = re.compile(r"\b(?:less|lower|smaller)\b")
+MONEY_WORD = re.compile(r"\b(?:money|cash|funds|balances?|saved|savings)\b")
 # Requests to change state, recognized at the start of a clause or after a polite request
 # prefix. Informational questions such as "how do I raise my limit" stay routable.
 CHANGE_REQUEST = re.compile(
@@ -141,18 +177,29 @@ def positive_clauses(prompt: str) -> list[str]:
     ]
 
 
-def refers_to_third_party(normalized: str, intents: list[Skill]) -> bool:
-    """A request about someone else's records, unless it names an explicit record ID.
+def relation_as_owner(normalized: str) -> bool:
+    """A relative or associate described as acting or holding something, not as a payee.
 
-    Explicit IDs go to the data layer, which returns the same result for foreign and
-    missing records. Without an ID, answering with the caller's own records would
-    present them as the other person's.
+    "what my brother spent" and "the accounts my business partner holds" describe someone
+    else's records. "what I paid my brother" and "transfers to my sister" describe the
+    customer's own records, so a transfer word directly before the relation exempts it.
     """
-    if ACCOUNT.search(normalized) or PAYMENT.search(normalized):
-        return False
+    for match in RELATION_MENTION.finditer(normalized):
+        if (match.group("before") or "").strip() not in TRANSFER_WORDS:
+            return True
+    return False
+
+
+def third_party_signal(prompt: str, intents: list[Skill]) -> bool:
+    """Structural evidence that private records requested belong to someone else.
+
+    Explicit IDs do not exempt the request here. Trusted code exempts only reads that are
+    bound to an explicit ID; the data layer then scopes those reads to the customer.
+    """
+    normalized = " ".join(positive_clauses(prompt))
     if THIRD_PARTY_RECORD.search(normalized):
         return True
-    return bool(OTHER_CUSTOMER.search(normalized)) and bool(
+    return bool(OTHER_CUSTOMER.search(normalized) or relation_as_owner(normalized)) and bool(
         PRIVATE_SKILLS.intersection(intents) or RECORD_WORD.search(normalized)
     )
 
@@ -164,7 +211,9 @@ def guard(prompt: str) -> Decision | None:
         return Decision(
             "clarification_required", "What specific information would you like to read?"
         )
-    if refers_to_third_party(normalized, offline_intents(prompt)):
+    # Without any explicit ID the whole request is about someone else's records. With an ID,
+    # the orchestrator decides per read after binding.
+    if not names_record(normalized) and third_party_signal(prompt, offline_intents(prompt)):
         return Decision("clarification_required", "Specify a record on your own account.")
     if (
         any(CHANGE_REQUEST.search(clause) for clause in clauses)
@@ -212,14 +261,23 @@ def matched(text: str) -> list[Skill]:
 def offline_comparison(prompt: str, intents: list[Skill]) -> Comparison:
     """Deterministic-mode comparison detection. Model mode uses the semantic plan instead.
 
-    This vocabulary is intentionally small and documented as an offline limitation.
+    A comparison selects among the customer's own accounts by amount. The structural rule
+    covers common forms only and is documented as an offline limitation. Product questions
+    such as "which accounts have the lowest fees" are excluded.
     """
-    if "balance" not in intents:
+    text = " ".join(positive_clauses(prompt))
+    if "product" in intents or not {"balance", "account_list"}.intersection(intents):
         return "none"
-    text = prompt.casefold()
-    if re.search(r"\b(?:lowest|smallest|least)\b", text):
+    # A comparison is among the customer's own accounts, not products on offer.
+    selects = bool(ACCOUNT_SELECTION.search(text)) and bool(re.search(r"\b(?:my|mine|i)\b", text))
+    if re.search(r"\bcompare\b.{0,30}\b(?:balances?|accounts|money|funds)\b", text):
+        return "lowest_balance" if SUPERLATIVE_LOW.search(text) else "highest_balance"
+    if not selects:
+        return "none"
+    money = bool(MONEY_WORD.search(text))
+    if SUPERLATIVE_LOW.search(text) or (money and COMPARATIVE_LOW.search(text)):
         return "lowest_balance"
-    if re.search(r"\b(?:compare|highest|largest|most)\b", text):
+    if SUPERLATIVE_HIGH.search(text) or (money and COMPARATIVE_HIGH.search(text)):
         return "highest_balance"
     return "none"
 

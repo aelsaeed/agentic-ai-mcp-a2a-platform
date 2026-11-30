@@ -34,6 +34,7 @@ from flagship.contracts import Ask, Domain, Outcome, Skill, Work
 from flagship.http import BodyLimit, LinkBoundary, close_telemetry
 from flagship.model_providers import ModelError, OpenAICompatible, model_provider
 from flagship.observability import Observe, Telemetry
+from flagship.policies import PRIVATE_SKILLS, offline_comparison, third_party_signal
 from flagship.protocols.mcp import McpTools, attach_headers
 from flagship.security import LinkAuth, identity
 from flagship.settings import Settings
@@ -154,14 +155,35 @@ class DomainExecutor(AgentExecutor):
                 if selected is None:
                     raise ValueError("Expected a single supported skill")
                 work = selected
-                if self.reasoner and selected.skill == "balance" and selected.account_id is None:
-                    # In model mode the semantic plan, not keywords, decides on a comparison.
+                unbound = work.skill in PRIVATE_SKILLS and not (work.account_id or work.payment_id)
+                third_party = third_party_signal(text, [work.skill])
+                comparison = offline_comparison(text, [work.skill])
+                if self.reasoner and unbound:
+                    # In model mode, one narrow semantic judgement replaces keyword rules
+                    # for whose records these are and whether accounts are being compared.
                     async with asyncio.timeout(claims.remaining()):
-                        plan = await self.reasoner.model.plan(text)
-                    if plan.comparison != "none":
-                        work = selected.model_copy(
-                            update={"query": text, "operation": plan.comparison}
-                        )
+                        facets = await self.reasoner.model.facets(text)
+                    third_party = third_party or facets.reference == "other_person"
+                    comparison = facets.comparison
+                if third_party and unbound:
+                    # The same rule as the gateway: never answer with the caller's records.
+                    await updater.update_status(
+                        a2a.TaskState.TASK_STATE_INPUT_REQUIRED,
+                        message=updater.new_agent_message(
+                            [
+                                a2a.Part(
+                                    text="Harbor reads only your own records. Name one of "
+                                    "your account or payment IDs."
+                                )
+                            ]
+                        ),
+                        metadata={"harbor.pending_skill": work.skill},
+                    )
+                    return
+                if comparison != "none" and work.skill in ("balance", "account_list") and unbound:
+                    # Offline agents have no reasoner, so execution declines the comparison
+                    # rather than answering with a single account read.
+                    work = Work(skill="balance", query=text, operation=comparison)
             elif part.HasField("data") and current is None:
                 work = Work.model_validate(MessageToDict(part.data))
             else:

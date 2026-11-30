@@ -290,7 +290,7 @@ async def test_semantic_reference_separates_own_third_party_general_and_explicit
         assert answer.results[0].error == "not_available"
 
 
-async def test_trusted_third_party_rule_holds_even_if_the_model_says_self(monkeypatch) -> None:
+async def test_structural_third_party_rule_runs_before_the_model(monkeypatch) -> None:
     async def scripted(self, instructions, payload, schema, *, max_tokens):
         return planned(schema, {"intents": ["transactions"], "reference": "self"})
 
@@ -333,3 +333,136 @@ async def test_comparison_label_never_adds_an_unrequested_balance(
         answer = await ask(http, "Where has my money mostly gone, and nothing about balances")
     assert answer.requested_skills == skills and answer.status == "ok"
     assert all(item.analysis is None for item in answer.results)
+
+
+def private_reads(stack) -> float:
+    value = stack.telemetry["mcp"].registry.get_sample_value(
+        "flagship_requests_total", {"operation": "mcp.rpc", "result": "200"}
+    )
+    return value or 0
+
+
+@pytest.mark.parametrize(
+    "prompt,status,errors",
+    [
+        # D1: an unrelated explicit ID does not exempt a third-party read.
+        (
+            "What has my cousin been spending lately? Also did PM-1001 go through?",
+            "clarification_required",
+            None,
+        ),
+        # D1: an ID bound to the third-party read itself goes to the data layer.
+        (
+            "Did PM-1001 clear, and what is the balance on my sister's AC-2001?",
+            "partial",
+            [None, "not_available"],
+        ),
+        # D3: ordinary superlatives are not comparisons.
+        ("What's my balance and the most I can send in a day?", "ok", [None, None]),
+        ("Show my balance and my most recent purchases", "ok", [None, None]),
+        # D2: offline declines a comparison instead of answering with another read.
+        ("Which of my accounts holds the least? Also did PM-1001 go through?", "unsupported", None),
+    ],
+)
+async def test_offline_gateway_third_party_comparison_and_superlatives(
+    prompt, status, errors
+) -> None:
+    async with (
+        services() as stack,
+        httpx.AsyncClient(base_url=stack.settings.urls["gateway"], trust_env=False) as http,
+    ):
+        answer = await ask(http, prompt)
+        reads = private_reads(stack)
+    assert answer.status == status
+    if errors is None:
+        assert not answer.results and not reads
+    else:
+        assert [item.error for item in answer.results] == errors
+
+
+async def test_model_third_party_with_unrelated_id_is_clarified(monkeypatch) -> None:
+    plan = {"intents": ["transactions", "payment_status"], "reference": "other_person"}
+
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        return planned(schema, plan)
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai")) as stack,
+        httpx.AsyncClient(base_url=stack.settings.urls["gateway"], trust_env=False) as http,
+    ):
+        # The flatmate wording is caught only by the model; the PM ID binds only one read.
+        answer = await ask(http, "Show what my flatmate bought this week, and has PM-1001 cleared?")
+        reads = private_reads(stack)
+    assert answer.status == "clarification_required" and not answer.results and not reads
+
+
+@pytest.mark.parametrize(
+    "plan,skills",
+    [
+        # D2: a comparison next to an unrelated ID still runs as a comparison.
+        (
+            {"intents": ["balance", "payment_status"], "comparison": "highest_balance"},
+            ["balance", "payment_status"],
+        ),
+        # D2: the router chose an account list, and the comparison refines it.
+        ({"intents": ["account_list"], "comparison": "highest_balance"}, ["balance"]),
+    ],
+)
+async def test_model_comparison_is_never_replaced_by_a_plain_read(
+    monkeypatch, plan, skills
+) -> None:
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        if (answer := planned(schema, plan)) is not None:
+            return answer
+        if schema.__name__ == "ComparisonSelection":
+            return schema.model_validate(
+                {"tool": "get_account_balance", "account_ids": payload["accounts"]}
+            )
+        if not payload["evidence"]:
+            return schema.model_validate({"action": "call", "tool": "get_customer_accounts"})
+        return schema.model_validate(
+            {"action": "finish", "operation": "highest_balance", "refs": [1, 2]}
+        )
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai")) as stack,
+        httpx.AsyncClient(base_url=stack.settings.urls["gateway"], trust_env=False) as http,
+    ):
+        answer = await ask(http, "Which pot holds more of my cash, and has PM-1001 settled?")
+    assert answer.status == "ok" and answer.requested_skills == skills
+    comparison = answer.results[0]
+    assert comparison.analysis and comparison.analysis.operation == "highest_balance"
+    assert comparison.evidence.data.account.account_id == "AC-1002"
+
+
+async def test_generic_text_applies_semantic_reference_and_declines_offline_comparison(
+    monkeypatch,
+) -> None:
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        return planned(schema, {"intents": [], "reference": "other_person"})
+
+    async def text_task(live, client, text) -> dict:
+        request = body("SendMessage", message=message({"text": text}))
+        reply = await client.post(
+            live.settings.urls["accounts"] + "/a2a",
+            headers=headers("accounts", request),
+            content=request,
+        )
+        return reply.json()["result"]["task"]
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai"), roles=("mcp", "accounts")) as live,
+        httpx.AsyncClient(trust_env=False) as client,
+    ):
+        task = await text_task(live, client, "Pull up the recent transactions my flatmate made")
+    assert task["status"]["state"] == "TASK_STATE_INPUT_REQUIRED" and not task.get("artifacts")
+
+    async with (
+        services(roles=("mcp", "accounts")) as live,
+        httpx.AsyncClient(trust_env=False) as client,
+    ):
+        task = await text_task(live, client, "Which of my accounts holds the least money?")
+    assert task["status"]["state"] == "TASK_STATE_REJECTED" and not task.get("artifacts")
