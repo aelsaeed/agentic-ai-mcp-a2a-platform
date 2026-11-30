@@ -10,7 +10,8 @@ import httpx
 from flagship.contracts import Answer, Balance
 from flagship.fixtures import PRIMARY_ALIAS
 from flagship.measurement import environment, write_json
-from flagship.runtime import running
+from flagship.observability import Telemetry, configure_logging
+from flagship.runtime import ROLES, running
 from flagship.settings import RoutingPolicy, Settings
 
 PROMPTS = {
@@ -18,6 +19,8 @@ PROMPTS = {
         "Compare my available balances. Which of my accounts has the highest balance?"
     ),
     "negated_balance": "Don't show my balance, only my payment limits",
+    "multi_intent": "What's my daily transfer cap, and is PM-1001 still pending?",
+    "model_ambiguity": "I'd like some information about my finances, please.",
     "foreign_account": "Show the available balance for AC-2002.",
     "ambiguous": "Can you check that for me?",
 }
@@ -43,6 +46,13 @@ def passed(case: str, answer: Answer) -> bool:
         )
     if case == "negated_balance":
         return answer.status == "ok" and answer.requested_skills == ["payment_limits"]
+    if case == "multi_intent":
+        return (
+            answer.status == "ok"
+            and set(answer.requested_skills) == {"payment_limits", "payment_status"}
+            and {result.evidence.tool for result in answer.results if result.evidence}
+            == {"get_payment_limits", "get_payment_status"}
+        )
     if case == "foreign_account":
         return bool(
             answer.status == "failed"
@@ -65,11 +75,25 @@ async def run(args: argparse.Namespace) -> int:
         routing=RoutingPolicy(default_timeout_ms=30000, attempt_ms=26000, retries=0, cancel_ms=200),
     )
     rows = []
+    telemetry = {role: Telemetry(role) for role in ROLES}
+
+    def prompt_tokens() -> dict[str, int]:
+        return {
+            role: int(
+                telemetry[role].registry.get_sample_value(
+                    "flagship_model_tokens_total", {"kind": "prompt"}
+                )
+                or 0
+            )
+            for role in ("gateway", "accounts")
+        }
+
     async with (
-        running(settings, ephemeral=True) as live,
+        running(settings, ephemeral=True, telemetry=telemetry) as live,
         httpx.AsyncClient(trust_env=False, timeout=32) as http,
     ):
         for case, prompt in PROMPTS.items():
+            before = prompt_tokens()
             start = time.perf_counter()
             reply = await http.post(
                 live.urls["gateway"] + "/v1/ask",
@@ -77,10 +101,15 @@ async def run(args: argparse.Namespace) -> int:
                 headers={"authorization": f"Bearer {PRIMARY_ALIAS}"},
             )
             answer = Answer.model_validate(reply.json())
+            consumed = {role: count - before[role] for role, count in prompt_tokens().items()}
+            passed_case = passed(case, answer)
+            if case == "model_ambiguity":
+                passed_case = passed_case and consumed["gateway"] > 0
             rows.append(
                 {
                     "case": case,
-                    "passed": passed(case, answer),
+                    "passed": passed_case,
+                    "prompt_tokens": consumed,
                     "status": answer.status,
                     "skills": answer.requested_skills,
                     "error": answer.error,
@@ -126,4 +155,5 @@ if __name__ == "__main__":
         "--runtime-label", default="operator-supplied local OpenAI-compatible endpoint"
     )
     parser.add_argument("--output", type=Path, default=Path(".flagship/provider-demo.json"))
+    configure_logging()
     raise SystemExit(asyncio.run(run(parser.parse_args())))
