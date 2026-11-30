@@ -2,7 +2,6 @@
 
 import asyncio
 import time
-from collections import OrderedDict
 from collections.abc import AsyncIterator, Callable, Mapping
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
@@ -31,7 +30,7 @@ from flagship.contracts import (
     Work,
 )
 from flagship.observability import Telemetry, outgoing_headers
-from flagship.security import Binding, Claims, LinkAuth, Subject, outbound
+from flagship.security import Binding, Claims, LinkAuth, outbound
 
 VERSION = "2026-07-28"
 RESULTS: dict[
@@ -46,7 +45,6 @@ RESULTS: dict[
     "search_support_policies": Documents,
 }
 CACHE_SECONDS = 30
-CACHE_SUBJECTS = 256
 _wire_headers: ContextVar[dict[str, str]] = ContextVar("mcp_wire_headers")
 
 
@@ -63,7 +61,7 @@ class ToolSession:
         self,
         client: Client,
         definitions: dict[str, Tool],
-        invalidate: Callable[[], object],
+        invalidate: Callable[[dict[str, Tool]], None],
         telemetry: Telemetry,
     ) -> None:
         self.client = client
@@ -84,8 +82,10 @@ class ToolSession:
             payload = reply.structured_content or {}
             if reply.is_error:
                 failure = ToolFailure.model_validate(payload)
-                if failure.error in ("not_available", "tool_unavailable"):
-                    self.invalidate()
+                # not_available also represents record misses. Keep the catalog and let
+                # the server reject stale permissions on each invocation until TTL refresh.
+                if failure.error == "tool_unavailable":
+                    self.invalidate(self.definitions)
                 self.telemetry.failure(failure.error)
                 return failure
             return Evidence(tool=name, data=RESULTS[name].model_validate(payload, strict=True))
@@ -106,22 +106,26 @@ class McpTools:
         self.http = http
         self.telemetry = telemetry
         self.allowed = {item.tool for item in CAPABILITIES.values() if item.domain == domain}
-        self.cache: OrderedDict[Subject, tuple[float, dict[str, Tool]]] = OrderedDict()
-        self.discovery = asyncio.Lock()
+        # The server filters tools/list by the calling agent's role, not by customer, so one
+        # catalog per role is exact. The server still authorizes every call, so a stale entry
+        # can only produce a rejected call, never broader access.
+        self.catalog: tuple[float, dict[str, Tool]] | None = None
 
-    async def discover(self, client: Client, subject: Subject) -> dict[str, Tool]:
-        async with self.discovery:
-            cached = self.cache.get(subject)
-            if cached and cached[0] > time.monotonic():
-                self.cache.move_to_end(subject)
-                return cached[1]
-            listing = await client.list_tools()
-            tools = {item.name: item for item in listing.tools if item.name in self.allowed}
-            self.cache[subject] = (time.monotonic() + CACHE_SECONDS, tools)
-            self.cache.move_to_end(subject)
-            if len(self.cache) > CACHE_SUBJECTS:
-                self.cache.popitem(last=False)
-            return tools
+    def invalidate(self, definitions: dict[str, Tool]) -> None:
+        if self.catalog is not None and self.catalog[1] is definitions:
+            self.catalog = None
+
+    async def discover(self, client: Client) -> dict[str, Tool]:
+        cached = self.catalog
+        if cached and cached[0] > time.monotonic():
+            return cached[1]
+        # Concurrent misses list on their own authenticated sessions and deadlines.
+        listing = await client.list_tools()
+        tools = {item.name: item for item in listing.tools if item.name in self.allowed}
+        # A slower request must not overwrite a newer catalog or undo an invalidation.
+        if self.catalog is cached:
+            self.catalog = (time.monotonic() + CACHE_SECONDS, tools)
+        return tools
 
     @asynccontextmanager
     async def session(self, identity: Claims) -> AsyncIterator[ToolSession]:
@@ -144,13 +148,8 @@ class McpTools:
                         input_required_max_rounds=0,
                     ) as client,
                 ):
-                    tools = await self.discover(client, claims.subject)
-                    yield ToolSession(
-                        client,
-                        tools,
-                        lambda: self.cache.pop(claims.subject, None),
-                        self.telemetry,
-                    )
+                    tools = await self.discover(client)
+                    yield ToolSession(client, tools, self.invalidate, self.telemetry)
             finally:
                 outbound.reset(proof)
                 _wire_headers.reset(pointer)
