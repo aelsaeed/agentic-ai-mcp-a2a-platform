@@ -61,7 +61,11 @@ def make_card(domain: Domain, url: str) -> a2a.AgentCard:
             "serviceBearer": a2a.SecurityScheme(
                 http_auth_security_scheme=a2a.HTTPAuthSecurityScheme(
                     scheme="bearer",
-                    bearer_format="Flagship link token",
+                    bearer_format="Harbor Ed25519 workload JWT",
+                    description=(
+                        "Operator-provisioned Harbor link proof. Sign each request with a fresh "
+                        "nonce and bind the proof to its HTTP method, path and exact body digest."
+                    ),
                 )
             ),
         },

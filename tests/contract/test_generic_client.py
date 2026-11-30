@@ -50,6 +50,9 @@ async def test_generic_text_can_resume_input_required_task() -> None:
         ask = body("SendMessage", message=message({"text": "Has my payment cleared?"}))
         first = await client.post(endpoint, headers=headers("payments", ask), content=ask)
         assert "text/plain" in card["defaultInputModes"]
+        auth = card["securitySchemes"]["serviceBearer"]["httpAuthSecurityScheme"]
+        assert auth["scheme"] == "bearer" and auth["bearerFormat"] == "Harbor Ed25519 workload JWT"
+        assert "exact body digest" in auth["description"]
         pending = first.json()["result"]["task"]
         assert pending["status"]["state"] == "TASK_STATE_INPUT_REQUIRED"
         assert "ID" in pending["status"]["message"]["parts"][0]["text"]

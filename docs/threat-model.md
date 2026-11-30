@@ -20,7 +20,7 @@ Demo runs explicitly on loopback with ephemeral process-local keys. The default 
 
 ## Remaining risks
 
-- Replay state is local to a service process. Multiple replicas need coordinated replay state or verifiable channel binding. A restart can erase live nonce history within the short TTL. Local bearer transport requires a trusted network. Use TLS/mTLS in deployed environments.
+- Each verifier accepts at most 8,192 live nonces. At capacity it rejects new proofs until expired entries are pruned on a later request. This preserves replay protection at the cost of availability during saturation. Replay state is local to a service process. Multiple replicas need coordinated replay state or verifiable channel binding. A restart can erase live nonce history within the short TTL. Local bearer transport requires a trusted network. Use TLS/mTLS in deployed environments.
 - Workload files are local development material. Production requires managed key storage, identity federation, audit, rotation and revocation. The external customer JWT example uses a pinned key. It leaves discovery, key rotation and enterprise authorization policy to operators.
 - A compromised authorized gateway can impersonate its subjects. A compromised agent can present proofs for its allowed downstream role. Database ownership and tool scopes still apply at MCP. Restrict trace, metrics and control-plane access.
 - Language interpretation and heuristic injection detection can be incorrect. They are separate from authorization and tool execution. The model may ask for clarification or fail a semantically valid task.
