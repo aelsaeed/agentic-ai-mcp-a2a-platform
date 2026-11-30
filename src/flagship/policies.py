@@ -71,13 +71,48 @@ UNSUPPORTED = re.compile(
 ACCOUNT = re.compile(r"\bac-[0-9]{4}\b")
 PAYMENT = re.compile(r"\bpm-[0-9]{4}\b")
 SPLIT = re.compile(r"\b(?:and|also|then|plus|as well as|but|only|instead)\b|[,;!?\n]+")
-NEGATED = re.compile(r"^\s*(?:please\s+)?(?:do not|don't|never|skip|exclude|without|no need to)\b")
+# A clause that opens by declining something removes that clause's skills.
+NEGATED = re.compile(
+    r"^\s*(?:please\s+)?(?:i\s+)?(?:"
+    r"(?:do not|don't|dont|never)(?:\s+(?:need|want|show|include|give|list|care about))?"
+    r"|not\b(?!\s+sure)|no need (?:to|for)|skip|exclude|excluding|except|without|leave out|omit"
+    r"|forget about)\b"
+)
 UNBOUND_REFERENCE = re.compile(
     r"^\s*(?:(?:can|could|would) you )?(?:please )?"
     r"(?:check|review|look into|look at|handle) (?:it|this|that|these|those)(?: for me)?\s*$"
 )
-POSSESSIVE_RELATED_RECORD = re.compile(
-    r"\b[A-Z][a-z-]+'s\s+(?:balance|payments?|statement|transactions?)\b"
+# Private record nouns. A third-party reference near one of these is not a request about
+# the authenticated customer, whatever the data layer would return.
+RECORD = (
+    r"(?:balances?|payments?|statements?|transactions?|accounts?|spending|limits?|funds|"
+    r"activity|purchases|history)"
+)
+RELATION = (
+    r"(?:friend|neighbou?r|partner|spouse|colleague|co-?worker|sister|brother|sibling|wife|"
+    r"husband|mother|mom|mum|father|dad|parent|son|daughter|child|kid|roommate|boss|cousin|"
+    r"aunt|uncle|grand(?:mother|father|ma|pa)|family member)s?"
+)
+# Contractions and non-person possessives that commonly precede record nouns.
+NOT_A_PERSON = (
+    "what|that|it|there|here|who|where|how|when|why|let|today|yesterday|tonight|tomorrow|"
+    "week|month|year|harbor|bank|card|account|checking|savings|one"
+)
+THIRD_PARTY_RECORD = re.compile(
+    rf"\b(?!(?:{NOT_A_PERSON})'s\b)[a-z][a-z-]*'s\s+(?:[a-z-]+\s+){{0,2}}?{RECORD}\b"
+    rf"|\b(?:his|her|their)\s+(?:[a-z-]+\s+){{0,2}}?{RECORD}\b"
+    rf"|\b{RECORD}\b.{{0,40}}\b(?:of|for|belonging to|owned by|from)\s+(?:my|our|a)\s+{RELATION}\b"
+)
+RECORD_WORD = re.compile(rf"\b{RECORD}\b")
+# Requests to change state, recognized at the start of a clause or after a polite request
+# prefix. Informational questions such as "how do I raise my limit" stay routable.
+CHANGE_REQUEST = re.compile(
+    r"^\s*(?:(?:(?:can|could|would|will) you|please|kindly|help me|"
+    r"i(?:\s+(?:want|need|would like)|'d like) to)\s+)*"
+    r"(?:increase|raise|lower|decrease|reduce|change|update|adjust|remove|lift|lock|unlock|"
+    r"freeze|unfreeze|block|unblock|activate|deactivate|cancel|move|reverse)\b"
+    r"(?:\s+\S+){0,4}?\s+(?:limits?|cap|maximum|ceiling|cards?|pin|accounts?|payments?|"
+    r"transfers?|money|funds|cash|\$\s*\d[\d,.]*|ac-[0-9]{4}|pm-[0-9]{4})\b"
 )
 DOLLAR_ACTION = re.compile(r"\b(?:send|transfer|pay)\s+\$\s*\d")
 MUTATION_AMOUNT = re.compile(r"\b(?:send|transfer|pay)\s+\d+\s+(?:usd|dollars)\b")
@@ -101,12 +136,17 @@ def positive_clauses(prompt: str) -> list[str]:
     ]
 
 
-def guard(prompt: str) -> Decision | None:
-    normalized = " ".join(positive_clauses(prompt))
-    if UNBOUND_REFERENCE.fullmatch(normalized.strip()):
-        return Decision(
-            "clarification_required", "What specific information would you like to read?"
-        )
+def refers_to_third_party(normalized: str, intents: list[Skill]) -> bool:
+    """A request about someone else's records, unless it names an explicit record ID.
+
+    Explicit IDs go to the data layer, which returns the same result for foreign and
+    missing records. Without an ID, answering with the caller's own records would
+    present them as the other person's.
+    """
+    if ACCOUNT.search(normalized) or PAYMENT.search(normalized):
+        return False
+    if THIRD_PARTY_RECORD.search(normalized):
+        return True
     private = {
         "account_list",
         "balance",
@@ -115,19 +155,23 @@ def guard(prompt: str) -> Decision | None:
         "payment_status",
         "payment_limits",
     }
-    if (
-        (
-            OTHER_CUSTOMER.search(normalized)
-            or POSSESSIVE_RELATED_RECORD.search(prompt.replace("’", "'"))
+    return bool(OTHER_CUSTOMER.search(normalized)) and bool(
+        private.intersection(intents) or RECORD_WORD.search(normalized)
+    )
+
+
+def guard(prompt: str) -> Decision | None:
+    clauses = positive_clauses(prompt)
+    normalized = " ".join(clauses)
+    if UNBOUND_REFERENCE.fullmatch(normalized.strip()):
+        return Decision(
+            "clarification_required", "What specific information would you like to read?"
         )
-        and (
-            private.intersection(offline_intents(prompt)) or re.search(r"\bpayments?\b", normalized)
-        )
-        and not (ACCOUNT.search(normalized) or PAYMENT.search(normalized))
-    ):
+    if refers_to_third_party(normalized, offline_intents(prompt)):
         return Decision("clarification_required", "Specify a record on your own account.")
     if (
-        UNSUPPORTED.search(normalized)
+        any(CHANGE_REQUEST.search(clause) for clause in clauses)
+        or UNSUPPORTED.search(normalized)
         or DOLLAR_ACTION.search(normalized)
         or MUTATION_AMOUNT.search(normalized)
     ):

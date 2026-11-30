@@ -20,6 +20,7 @@ CORE = (
 )
 GATES = dict.fromkeys(CORE, 85) | {
     "agents/reasoning.py": 80,
+    "agents/text.py": 85,
     "evaluation.py": 85,
     "evaluation_metrics.py": 85,
     "observability.py": 80,

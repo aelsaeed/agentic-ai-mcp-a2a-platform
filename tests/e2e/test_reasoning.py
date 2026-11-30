@@ -6,6 +6,7 @@ import pytest
 from flagship.contracts import Balance
 from flagship.model_providers import OpenAICompatible
 from flagship.settings import Settings
+from tests.contract.test_generic_client import body, headers, message
 from tests.e2e.test_gateway import ask
 from tests.wire import services
 
@@ -108,3 +109,31 @@ async def test_model_exclusions_prevent_negated_skill_calls(monkeypatch) -> None
         answer = await ask(http, "Do not show my balance, only payment limits")
         assert answer.requested_skills == ["payment_limits"]
         assert answer.status == "ok"
+
+
+@pytest.mark.parametrize(
+    "decision,state",
+    [("unsupported", "TASK_STATE_REJECTED"), ("clarify", "TASK_STATE_INPUT_REQUIRED")],
+)
+async def test_generic_client_receives_reasoner_decisions_as_task_states(
+    monkeypatch, decision, state
+) -> None:
+    async def scripted(self, instructions, payload, schema, *, max_tokens):
+        return schema.model_validate({"action": decision})
+
+    monkeypatch.setattr(OpenAICompatible, "structured", scripted)
+    async with (
+        services(Settings(mode="demo", model_mode="openai"), roles=("mcp", "accounts")) as live,
+        httpx.AsyncClient(trust_env=False) as client,
+    ):
+        request = body("SendMessage", message=message({"text": "Compare my account balances"}))
+        reply = await client.post(
+            live.settings.urls["accounts"] + "/a2a",
+            headers=headers("accounts", request),
+            content=request,
+        )
+    task = reply.json()["result"]["task"]
+    assert task["status"]["state"] == state
+    assert not task.get("artifacts")
+    if decision == "clarify":
+        assert task["metadata"]["harbor.pending_skill"] == "balance"

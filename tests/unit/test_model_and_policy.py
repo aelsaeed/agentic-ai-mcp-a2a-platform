@@ -117,6 +117,67 @@ def test_policy_keeps_references_grounded_and_requires_single_target() -> None:
     assert guard("Could you check that balance for me?") is None
 
 
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Pull up Morgan's latest statement",
+        "what are the recent transactions of my brother",
+        "Show her balance",
+        "How much is in my dad's account?",
+        "List the payments for my roommate",
+    ],
+)
+def test_third_party_record_requests_are_not_answered_with_own_records(prompt: str) -> None:
+    decision = guard(prompt)
+    assert decision is not None and decision.status == "clarification_required"
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "What's my balance?",
+        "Show today's transactions",
+        "What's Harbor's card replacement policy?",
+        "My son's card is lost, how do I replace a card?",
+        "Show this account balance",
+        "Look up the balance on my sister's AC-2001",
+        "Not sure what my balance is",
+        "How do I raise my payment limit?",
+        "Reset my password",
+    ],
+)
+def test_own_requests_and_policy_questions_still_route(prompt: str) -> None:
+    assert guard(prompt) is None and offline_intents(prompt)
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Please raise the cap on my transfers",
+        "I'd like to freeze my card",
+        "Could you unlock my debit card?",
+        "i want to move $50 to savings",
+        "Cancel PM-1001",
+    ],
+)
+def test_change_requests_are_unsupported(prompt: str) -> None:
+    decision = guard(prompt)
+    assert decision is not None and decision.status == "unsupported"
+
+
+@pytest.mark.parametrize(
+    "prompt,expected",
+    [
+        ("No need for transactions, show my spending", ["spending"]),
+        ("Not the limits; give me my accounts", ["account_list"]),
+        ("Exclude my balance and give me the status of PM-1001", ["payment_status"]),
+        ("I do not want the balance, only payment limits", ["payment_limits"]),
+    ],
+)
+def test_declined_clauses_are_excluded(prompt: str, expected: list[str]) -> None:
+    assert offline_intents(prompt) == expected
+
+
 def test_configuration_rejects_remote_fault_injection_and_invalid_modes() -> None:
     urls = Settings().urls | {"accounts": "https://example.invalid"}
     with pytest.raises(ValidationError):
