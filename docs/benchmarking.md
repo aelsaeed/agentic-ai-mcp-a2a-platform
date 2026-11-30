@@ -31,3 +31,15 @@ The corrected cumulative profile measured approximately 1.001 MCP HTTP requests 
 The local provider smoke benchmark used five one-request repetitions per workload after warm-up. After restricting the Accounts loop to explicit comparisons, ordinary semantic-router reads completed 10 of 10 samples with median observed latency of 1.29 s for one domain and 2.11 s for three domains. The earlier unscoped workflow returned clarification for all ten measured requests. These sparse samples describe a local CPU setup. The separate multi-step provider demo measures the comparison workflow.
 
 [V2 Compose benchmark](../benchmarks/reports/v2-compose/benchmark.md) · [Before SQLite serialization](../benchmarks/reports/v2-before-db-serialization/benchmark.md) · [Provider benchmark](../benchmarks/reports/v2-provider-smoke/benchmark.md) · [Earlier provider attempt](../benchmarks/reports/v2-provider-unscoped/benchmark.md) · [Historical V1 benchmark](../benchmarks/reports/compose-offline/benchmark.md)
+
+## Final review run
+
+The final secured Compose run used the same eight cells, five repetitions, 60 measured requests and four warm-ups per repetition. It completed 2,400 measured requests with zero errors. At closed-loop concurrency 1, median P95 was 18 ms for one domain and 34 ms for three domains. At concurrency 16, those values were 224 ms and 412 ms. Three-domain open-loop at 50 scheduled requests/s had a median P95 of 333 ms and achieved 46.8 requests/s. Closed-loop tails were lower than the earlier V2 run and this open-loop tail was higher. The runs describe one workstation.
+
+The separate local Qwen timing smoke completed ten requests across two five-repetition cells. At concurrency 1, median ordinary-read latency was 1.44 seconds for one domain and 1.58 seconds for three domains. The provider comparison workflow took 10.62 seconds in the targeted smoke. With the local model environment from the deployment guide, reproduce the small timing smoke with the following command.
+
+```sh
+uv run --locked harbor benchmark --requests 1 --concurrency 1 --repetitions 5 --warmups 1 --output .flagship/bench-provider
+```
+
+[Final Compose data and resources](../benchmarks/reports/final-review-compose/benchmark.md) · [Final real-model samples](../benchmarks/reports/final-review-model/benchmark.md) · [Comparison workflow evidence](../evaluations/reports/final-review/provider-smoke.json)

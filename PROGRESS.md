@@ -24,8 +24,12 @@ The final candidate passed 69 tests on Windows and 69 on Linux. All 18 gated mod
 - [Repeated provider benchmark](benchmarks/reports/v2-provider-smoke/benchmark.md)
 - [Success and failure traces](evaluations/reports/v2-traces.json)
 
+## Final review candidate
+
+The follow-up stabilized role-scoped MCP discovery and preserved the re-audit fixes and original evaluation cases. Both Windows and Linux passed 108 tests and every coverage gate. Development passed 173/173. The preserved 51-case validation suite scored 31/51 offline and 40/51 with local Qwen. All six real-model smoke scenarios passed. The release evidence and reproduction commands are in the [final review report](docs/final-review.md).
+
 ## Outstanding
 
-- Independent reviewers own fresh validation and held-out prompts. The evaluator and schemas are ready. Archived V1 and V2 development results do not establish generalization.
-- Hosted Actions awaits approved publication. Local verification covers Windows and Linux, secured Compose, style, types, tests, evaluation, and supply-chain scans.
+- H1 requires an independently authored held-out dataset. The reviewer can run it outside the checkout while keeping row-level outcomes private. Tool selection and grounding remain below the model validation gates.
+- Hosted GitHub Actions awaits approved publication.
 - Production identity, cross-replica state and replay protection, remote data governance, and restoration remain outside the local reference deployment.

@@ -36,7 +36,13 @@ TLS at the perimeter and in transit, identity-provider discovery and rotation, n
 
 ## Local model
 
-Use an OpenAI-compatible `/v1/chat/completions` endpoint. The local development smoke used llama.cpp and the publicly available Qwen2.5-3B-Instruct Q4_K_M model. The model and its runtime are external dependencies with their own terms. With a local server already listening on port 11435:
+Use an OpenAI-compatible `/v1/chat/completions` endpoint. The local development smoke used llama.cpp and the publicly available Qwen2.5-3B-Instruct Q4_K_M model. The model and its runtime are external dependencies with their own terms. The review used llama.cpp b12845, eight CPU threads and an 8,192-token context. Start an authorized local endpoint with the same alias.
+
+```sh
+llama-server -m path/to/qwen2.5-3b-instruct-q4_k_m.gguf --host 127.0.0.1 --port 11435 --alias harbor-local -t 8 -c 8192 -ngl 0
+```
+
+Run the smoke in a second terminal.
 
 ```sh
 uv run --locked python scripts/provider_demo.py --url http://127.0.0.1:11435/v1 --model harbor-local

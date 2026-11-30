@@ -1,4 +1,6 @@
-# Harbor V2 delivery
+# Harbor V2 initial delivery
+
+This report records the initial V2 milestone. [Final review candidate](final-review.md)
 
 Branch `harbor-v2-remediation` · baseline `8f3767c`
 
