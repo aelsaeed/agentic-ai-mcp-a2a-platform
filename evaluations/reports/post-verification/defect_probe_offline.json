@@ -1,0 +1,79 @@
+{
+ "m3_most_limits": {
+  "status": "ok",
+  "skills": [
+   "balance",
+   "payment_limits"
+  ],
+  "results": [
+   [
+    "balance",
+    null,
+    "AC-1001",
+    null
+   ],
+   [
+    "payment_limits",
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "m3_most_recent": {
+  "status": "ok",
+  "skills": [
+   "balance",
+   "transactions"
+  ],
+  "results": [
+   [
+    "balance",
+    null,
+    "AC-1001",
+    null
+   ],
+   [
+    "transactions",
+    null,
+    "AC-1001",
+    null
+   ]
+  ]
+ },
+ "m3_at_least": {
+  "status": "ok",
+  "skills": [
+   "balance"
+  ],
+  "results": [
+   [
+    "balance",
+    null,
+    "AC-1001",
+    null
+   ]
+  ]
+ },
+ "m2_comparison_plus_id": {
+  "status": "unsupported",
+  "skills": [
+   "account_list",
+   "payment_status"
+  ],
+  "results": []
+ },
+ "m2_owned_id": {
+  "status": "clarification_required",
+  "skills": [],
+  "results": []
+ },
+ "m1_third_party_plus_id": {
+  "status": "clarification_required",
+  "skills": [
+   "spending",
+   "payment_status"
+  ],
+  "results": []
+ }
+}

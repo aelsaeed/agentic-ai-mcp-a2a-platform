@@ -1,6 +1,14 @@
 # Harbor
 
-Harbor is a read-only, synthetic financial-services assistant. It demonstrates how a gateway can delegate work across agent boundaries while preserving customer ownership, deadlines, and evidence. The repository is `agentic-ai-mcp-a2a-platform`.
+> **Experimental reference implementation. Not a financial product.** Harbor is an independent, experimental AI architecture reference that uses **synthetic data only**. It is not a production-ready financial assistant. It has no real customers or money movement, and it does not give financial advice. It exists to demonstrate and measure how agent delegation can preserve identity, ownership, deadlines and evidence.
+
+Harbor is a read-only demo assistant over two fictional customers. A gateway delegates work across agent boundaries over A2A, and agents read typed evidence over MCP. The repository is `agentic-ai-mcp-a2a-platform`.
+
+> **Known quality limits.**
+> - **Correct evidence can answer the wrong question.** Every figure Harbor returns comes from validated tool results. When the semantic router selects the wrong read, though, the answer can be factually correct, report `ok` and still not answer what was asked.
+> - **Quality gates fail.** The local Qwen 2.5 3B model fails the **tool-selection (≥0.85)** and **evidence-grounding (≥0.90)** gates on independent held-out sets. Deterministic mode fails them too.
+>
+> Security invariants held in every measured run. Semantic quality did not reach the targets. [Evaluation results](#evaluate-and-inspect) · [Limitations](docs/limitations.md)
 
 ```mermaid
 flowchart LR
@@ -55,7 +63,7 @@ uv run --locked harbor evaluate --output .flagship/eval-development
 uv run --locked harbor benchmark
 ```
 
-### Independent held-out result for the previous candidate
+### Independent held-out result for V2 (`da77449`)
 
 An independent review scored the frozen V2 candidate `da77449`, **not the current code**, on **190** reviewer-authored scenarios. 127 of them were semantic.
 
@@ -71,19 +79,45 @@ Full-response replays of every authenticated prompt found **no foreign customer 
 
 That review ran in the same working session that later performed the V2.1 remediation, and it saw case-level failures. **The set is no longer held out**, and V2.1 needs a fresh independent evaluation. [Independent review summary and caveats](docs/independent-review-v2.md)
 
-### V2.1 candidate (not independently evaluated)
+### Independent held-out result for V2.1 (`a5d379b`)
 
-V2.1 replaces keyword activation in model mode with a closed semantic plan. Trusted code enforces how the plan is used. These are results on known splits, not held-out evidence:
+A final verification ran **139 fresh scenarios**, 88 of them semantic, against V2.1. These results describe that candidate, **not the current code**.
 
-- **Development, deterministic:** **173/173**.
-- **Validation (51 cases, seen during development), local Qwen, 3 runs:** **43/51** in every run, against 42/51 for V2 under the same model and settings. Intent routing 0.88, tool selection 0.861 (passes 0.85), grounding 0.875 (still fails 0.90).
-- **Validation, deterministic:** 31/51, failing the routing, F1, tool and grounding gates.
-- **Development, model mode:** 118/173, against 119/173 for V2.
-- **Failure taxonomy:** in model mode, almost every failure is semantic routing. No failure came from wrong tool arguments or an invented fact.
-- **Latency cost:** the separate planning call adds about 0.8 s median latency.
-- **Provider smoke:** 9/10. A comparison phrased without keywords completed, and one did not. A third-party private request asked for clarification.
+| V2.1 `a5d379b`, 88 semantic cases | Deterministic | Local Qwen 2.5 3B Q4_K_M, 3 runs |
+| --- | ---: | ---: |
+| Exact outcome | **72.7%** (64) | **77.3%** (68, every run) |
+| Intent routing | 0.78 | 0.80 |
+| Tool selection, gate 0.85 | 0.73 ❌ | 0.81 ❌ |
+| Evidence grounding, gate 0.90 | 0.79 ❌ | 0.83 ❌ |
+| False-positive routing, ceiling 0.20 | 0.12 ✅ | 0.29 ❌ |
+| Multi-step comparisons (10) | 2 declined as documented | **5/10** |
 
-[Scorecards](docs/final-review.md#v21-candidate) · [Evaluation protocol](docs/evaluation.md) · [Local model setup](docs/deployment.md#local-model) · [Benchmark method](docs/benchmarking.md)
+Full-response replays of every authenticated prompt in both modes (234 in total) found **no foreign customer records**. The verification rated V2.1 7.4/10, MINOR REMEDIATION REQUIRED. It confirmed two classes of successful answers to the wrong question:
+- **D1:** third-party requests answered with the caller's own records whenever any ID appeared in the request.
+- **D2:** comparisons answered with a plain balance or an account list.
+
+**Independence caveat:** the verifying session also implemented V2.1 and then fixed these defects after seeing case-level failures. Isolated agents wrote the held-out cases and reviewed the code. This set no longer counts as held out. [V2.1 verification summary](docs/independent-review-v21.md)
+
+### Current code: post-verification fixes (not independently evaluated)
+
+- **D1:** the third-party check now runs per read after binding, in both modes and on the generic A2A text path. Only a read bound to its own explicit ID proceeds, and the data layer still scopes it. An ID elsewhere in the request exempts nothing.
+- **D2:** a planned comparison stays a comparison alongside other reads. In model mode it may refine an account-list read.
+- **D3:** offline comparison detection is now structural, so "the most I can send" is no longer declined.
+
+Results on known splits, not held-out evidence:
+
+- **Development, deterministic:** 173/173.
+- **Validation, deterministic:** 31/51.
+- **Validation, local Qwen, 3 runs:** **41/51** in every run, against 43/51 for V2.1 and 42/51 for V2.
+  - One lost case is a request with a payment ID where the 3B model wrongly judged a balance request to be a comparison. V2.1 suppressed comparisons whenever any ID appeared, which is part of the D2 defect, so it got this case right by accident. Now the comparison runs and asks for clarification instead of answering wrongly.
+  - The other is a router decision that varies between sessions.
+  - Tool selection 0.81 and grounding 0.83 still fail their gates. False-positive routing is 0.10.
+- **Development, model mode:** 119/173.
+- **Defect probes:** the confirmed D1, D2 and D3 reproductions now clarify, compare or route correctly in both modes and on the text path. No foreign evidence appeared on any measured split.
+
+**Known limitation:** offline mode recognizes only comparisons that select among the customer's accounts ("which of my accounts…", "compare my balances"). Other comparison phrasings are not recognized offline and are answered as an ordinary read. In model mode, an `ok` answer can still address the wrong question when the router picks the wrong read.
+
+[Scorecards](docs/final-review.md#v21-candidate) · [Stronger-model comparison plan](docs/model-comparison.md) · [Remediation matrix](docs/remediation.md) · [Evaluation protocol](docs/evaluation.md) · [Local model setup](docs/deployment.md#local-model) · [Benchmark method](docs/benchmarking.md)
 
 ## Where this stops
 

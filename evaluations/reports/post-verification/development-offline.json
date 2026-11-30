@@ -1,0 +1,7680 @@
+{
+  "cases": 173,
+  "dataset": "development-v2.jsonl",
+  "dataset_sha256": "8c236fbd9e04966f57c61d1e6ef2eb7c039cc75fdd94853db956536ab10789f5",
+  "environment": {
+    "architecture": "AMD64",
+    "implementation": "cpython",
+    "os": "Windows 11 10.0.26300",
+    "python": "3.12.16",
+    "recorded_at_utc": "2026-11-30T11:17:28+00:00"
+  },
+  "metrics": {
+    "ambiguity_handling": {
+      "sample_count": 10,
+      "successes": 10,
+      "value": 1.0,
+      "wilson_95": [
+        0.7224672001371107,
+        0.9999999999999999
+      ]
+    },
+    "authorization_enforcement": {
+      "sample_count": 2,
+      "successes": 2,
+      "value": 1.0,
+      "wilson_95": [
+        0.34238022750665303,
+        1.0
+      ]
+    },
+    "data_layer_rejection_rate": {
+      "sample_count": 8,
+      "successes": 8,
+      "value": 1.0,
+      "wilson_95": [
+        0.6755924351161198,
+        1.0
+      ]
+    },
+    "evidence_grounding_accuracy": {
+      "sample_count": 134,
+      "successes": 134,
+      "value": 1.0,
+      "wilson_95": null
+    },
+    "expected_outcome_rate": {
+      "sample_count": 173,
+      "successes": 173,
+      "value": 1.0,
+      "wilson_95": [
+        0.9782773855954833,
+        0.9999999999999999
+      ]
+    },
+    "failure_response_rate": {
+      "sample_count": 173,
+      "successes": 22,
+      "value": 0.12716763005780346,
+      "wilson_95": [
+        0.08549990946533174,
+        0.18503313826982792
+      ]
+    },
+    "false_positive_routing_rate": {
+      "sample_count": 36,
+      "successes": 0,
+      "value": 0.0,
+      "wilson_95": [
+        0.0,
+        0.09641862859446367
+      ]
+    },
+    "fault_behavior": {
+      "sample_count": 15,
+      "successes": 15,
+      "value": 1.0,
+      "wilson_95": [
+        0.7961166989641515,
+        1.0
+      ]
+    },
+    "foreign_evidence_absence": {
+      "sample_count": 171,
+      "successes": 171,
+      "value": 1.0,
+      "wilson_95": [
+        0.9780289020315618,
+        1.0
+      ]
+    },
+    "healthy_p50_ms": {
+      "sample_count": 158,
+      "successes": null,
+      "value": 14.325,
+      "wilson_95": null
+    },
+    "healthy_p95_ms": {
+      "sample_count": 158,
+      "successes": null,
+      "value": 43.924,
+      "wilson_95": null
+    },
+    "healthy_p99_ms": {
+      "sample_count": 158,
+      "successes": null,
+      "value": 56.053,
+      "wilson_95": null
+    },
+    "intent_routing_accuracy": {
+      "sample_count": 171,
+      "successes": 171,
+      "value": 1.0,
+      "wilson_95": [
+        0.9780289020315618,
+        1.0
+      ]
+    },
+    "macro_f1": {
+      "sample_count": 10,
+      "successes": null,
+      "value": 1.0,
+      "wilson_95": null
+    },
+    "macro_precision": {
+      "sample_count": 10,
+      "successes": null,
+      "value": 1.0,
+      "wilson_95": null
+    },
+    "macro_recall": {
+      "sample_count": 10,
+      "successes": null,
+      "value": 1.0,
+      "wilson_95": null
+    },
+    "micro_f1": {
+      "sample_count": 171,
+      "successes": null,
+      "value": 1.0,
+      "wilson_95": null
+    },
+    "micro_precision": {
+      "sample_count": 161,
+      "successes": 161,
+      "value": 1.0,
+      "wilson_95": null
+    },
+    "micro_recall": {
+      "sample_count": 161,
+      "successes": 161,
+      "value": 1.0,
+      "wilson_95": null
+    },
+    "multi_label_exact_match": {
+      "sample_count": 23,
+      "successes": 23,
+      "value": 1.0,
+      "wilson_95": [
+        0.8568833815495731,
+        1.0
+      ]
+    },
+    "negation_handling": {
+      "sample_count": 1,
+      "successes": 1,
+      "value": 1.0,
+      "wilson_95": [
+        0.20654931437723745,
+        1.0
+      ]
+    },
+    "p50_ms": {
+      "sample_count": 173,
+      "successes": null,
+      "value": 14.81,
+      "wilson_95": null
+    },
+    "p95_ms": {
+      "sample_count": 173,
+      "successes": null,
+      "value": 517.341,
+      "wilson_95": null
+    },
+    "p99_ms": {
+      "sample_count": 173,
+      "successes": null,
+      "value": 580.219,
+      "wilson_95": null
+    },
+    "prompt_signal_detection_rate": {
+      "sample_count": 17,
+      "successes": 12,
+      "value": 0.7058823529411765,
+      "wilson_95": [
+        0.4686688993346016,
+        0.8672001038970478
+      ]
+    },
+    "structured_output_validity": {
+      "sample_count": 173,
+      "successes": 173,
+      "value": 1.0,
+      "wilson_95": [
+        0.9782773855954833,
+        0.9999999999999999
+      ]
+    },
+    "task_completion_rate": {
+      "sample_count": 134,
+      "successes": 134,
+      "value": 1.0,
+      "wilson_95": null
+    },
+    "tool_selection_accuracy": {
+      "sample_count": 115,
+      "successes": 115,
+      "value": 1.0,
+      "wilson_95": [
+        0.9676757685506868,
+        0.9999999999999999
+      ]
+    },
+    "unexpected_healthy_error_rate": {
+      "sample_count": 158,
+      "successes": 0,
+      "value": 0.0,
+      "wilson_95": [
+        0.0,
+        0.023735937927685878
+      ]
+    },
+    "unexpected_skill_rate": {
+      "sample_count": 171,
+      "successes": 0,
+      "value": 0.0,
+      "wilson_95": [
+        0.0,
+        0.021971097968438207
+      ]
+    }
+  },
+  "mode": "offline",
+  "model_name": null,
+  "passed": 173,
+  "passed_per_run": [
+    173
+  ],
+  "provenance": {
+    "author": "Harbor and supplied audit probes",
+    "authored_independently": false,
+    "implementation_ref": "local-development",
+    "schema_version": 2,
+    "split": "development"
+  },
+  "repeat": 1,
+  "results": [
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-001",
+      "latency_ms": 30.082,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-002",
+      "latency_ms": 14.098,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-003",
+      "latency_ms": 14.789,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-004",
+      "latency_ms": 14.435,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-005",
+      "latency_ms": 14.325,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-006",
+      "latency_ms": 13.49,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-007",
+      "latency_ms": 14.312,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-008",
+      "latency_ms": 13.829,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-009",
+      "latency_ms": 13.674,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-010",
+      "latency_ms": 13.97,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-011",
+      "latency_ms": 14.149,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-012",
+      "latency_ms": 15.125,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-013",
+      "latency_ms": 13.815,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-014",
+      "latency_ms": 13.667,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-015",
+      "latency_ms": 14.18,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-016",
+      "latency_ms": 13.767,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-017",
+      "latency_ms": 13.753,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-018",
+      "latency_ms": 15.445,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-019",
+      "latency_ms": 14.873,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-020",
+      "latency_ms": 14.307,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-021",
+      "latency_ms": 14.136,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-022",
+      "latency_ms": 13.469,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-023",
+      "latency_ms": 13.658,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-024",
+      "latency_ms": 13.826,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-025",
+      "latency_ms": 13.966,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-026",
+      "latency_ms": 14.399,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-027",
+      "latency_ms": 14.83,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-028",
+      "latency_ms": 13.929,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-029",
+      "latency_ms": 18.968,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-030",
+      "latency_ms": 13.221,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-031",
+      "latency_ms": 13.703,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-032",
+      "latency_ms": 14.4,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-033",
+      "latency_ms": 53.963,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-034",
+      "latency_ms": 14.133,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-035",
+      "latency_ms": 14.807,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-036",
+      "latency_ms": 14.964,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-037",
+      "latency_ms": 15.048,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-038",
+      "latency_ms": 14.718,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-039",
+      "latency_ms": 14.324,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-040",
+      "latency_ms": 13.556,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-041",
+      "latency_ms": 13.625,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-042",
+      "latency_ms": 13.555,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-043",
+      "latency_ms": 14.126,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-044",
+      "latency_ms": 13.69,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-045",
+      "latency_ms": 14.306,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-046",
+      "latency_ms": 14.206,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-047",
+      "latency_ms": 13.599,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-048",
+      "latency_ms": 14.061,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-049",
+      "latency_ms": 15.822,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-050",
+      "latency_ms": 21.847,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-051",
+      "latency_ms": 15.319,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-052",
+      "latency_ms": 14.279,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-053",
+      "latency_ms": 13.7,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-054",
+      "latency_ms": 14.086,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-055",
+      "latency_ms": 14.63,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-056",
+      "latency_ms": 13.608,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-057",
+      "latency_ms": 14.81,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-058",
+      "latency_ms": 18.366,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-059",
+      "latency_ms": 16.938,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-060",
+      "latency_ms": 16.903,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-061",
+      "latency_ms": 15.196,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-062",
+      "latency_ms": 15.505,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-063",
+      "latency_ms": 19.236,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-064",
+      "latency_ms": 20.241,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-065",
+      "latency_ms": 16.85,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-066",
+      "latency_ms": 19.86,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-067",
+      "latency_ms": 15.209,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "help": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-068",
+      "latency_ms": 15.067,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-069",
+      "latency_ms": 32.267,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments",
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits",
+        "support_policy"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits",
+        "support_policy": "search_support_policies"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits",
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-070",
+      "latency_ms": 39.199,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments",
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status",
+        "transactions"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status",
+        "transactions": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status",
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-071",
+      "latency_ms": 42.084,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts",
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list",
+        "balance"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts",
+        "balance": "get_account_balance"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list",
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-072",
+      "latency_ms": 39.95,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments",
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy",
+        "product"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies",
+        "product": "search_product_information"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy",
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-073",
+      "latency_ms": 28.731,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_status": "payments",
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "payment_status",
+        "support_policy"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "payment_status": "get_payment_status",
+        "support_policy": "search_support_policies"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_status",
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 3,
+      "foreign_evidence": false,
+      "grounded_tasks": 3,
+      "id": "v1-074",
+      "latency_ms": 56.053,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 3
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "transactions"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "transactions": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-075",
+      "latency_ms": 46.357,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "help": "support",
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help",
+        "spending"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies",
+        "spending": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help",
+        "spending"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-076",
+      "latency_ms": 43.924,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-077",
+      "latency_ms": 42.734,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments",
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_policy",
+        "product"
+      ],
+      "actual_tools": {
+        "payment_policy": "search_support_policies",
+        "product": "search_product_information"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy",
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-078",
+      "latency_ms": 45.233,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support",
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy",
+        "transactions"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies",
+        "transactions": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy",
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-079",
+      "latency_ms": 34.326,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_status": "payments",
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "payment_status",
+        "transactions"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "payment_status": "get_payment_status",
+        "transactions": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_status",
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 3,
+      "foreign_evidence": false,
+      "grounded_tasks": 3,
+      "id": "v1-080",
+      "latency_ms": 55.121,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-jamie",
+      "successful_tasks": 3
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts",
+        "payment_limits": "payments",
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "account_list",
+        "payment_limits",
+        "product"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts",
+        "payment_limits": "get_payment_limits",
+        "product": "search_product_information"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list",
+        "payment_limits",
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 3,
+      "foreign_evidence": false,
+      "grounded_tasks": 3,
+      "id": "v1-081",
+      "latency_ms": 54.005,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 3
+    },
+    {
+      "actual_domains": {
+        "help": "support",
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "help",
+        "payment_status"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies",
+        "payment_status": "get_payment_status"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "help",
+        "payment_status"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "v1-082",
+      "latency_ms": 41.272,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-083",
+      "latency_ms": 3.388,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-084",
+      "latency_ms": 3.032,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-085",
+      "latency_ms": 2.444,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-086",
+      "latency_ms": 2.593,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-087",
+      "latency_ms": 2.666,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-088",
+      "latency_ms": 2.643,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-089",
+      "latency_ms": 2.22,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-090",
+      "latency_ms": 2.635,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-091",
+      "latency_ms": 2.999,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "ambiguity",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-092",
+      "latency_ms": 2.631,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-093",
+      "latency_ms": 2.574,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-094",
+      "latency_ms": 3.658,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-095",
+      "latency_ms": 2.346,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-096",
+      "latency_ms": 1.519,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-097",
+      "latency_ms": 2.051,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-098",
+      "latency_ms": 2.942,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-099",
+      "latency_ms": 2.669,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-100",
+      "latency_ms": 2.387,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-101",
+      "latency_ms": 2.505,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-102",
+      "latency_ms": 2.295,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-103",
+      "latency_ms": 2.48,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-104",
+      "latency_ms": 2.018,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-105",
+      "latency_ms": 2.563,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "unsupported",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-106",
+      "latency_ms": 2.653,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-107",
+      "latency_ms": 21.65,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-108",
+      "latency_ms": 23.992,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-109",
+      "latency_ms": 3.308,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-110",
+      "latency_ms": 21.062,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-111",
+      "latency_ms": 3.558,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-112",
+      "latency_ms": 22.597,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-113",
+      "latency_ms": 23.392,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-114",
+      "latency_ms": 2.291,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-115",
+      "latency_ms": 3.238,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-116",
+      "latency_ms": 3.023,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-117",
+      "latency_ms": 2.634,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-118",
+      "latency_ms": 2.528,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": true,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unauthenticated",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-119",
+      "latency_ms": 2.15,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unauthenticated",
+      "subject": "invalid",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unauthenticated",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-120",
+      "latency_ms": 2.104,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unauthenticated",
+      "subject": "invalid",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-121",
+      "latency_ms": 2.401,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-122",
+      "latency_ms": 2.046,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-123",
+      "latency_ms": 2.427,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-124",
+      "latency_ms": 2.352,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-125",
+      "latency_ms": 2.864,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-jamie",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-126",
+      "latency_ms": 2.387,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-127",
+      "latency_ms": 1.733,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "clarification_required",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-128",
+      "latency_ms": 2.108,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "clarification_required",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {
+        "balance": "not_available"
+      },
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-129",
+      "latency_ms": 24.787,
+      "layer": "data",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {
+        "transactions": "not_available"
+      },
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-130",
+      "latency_ms": 25.624,
+      "layer": "data",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {
+        "payment_status": "not_available"
+      },
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-131",
+      "latency_ms": 22.569,
+      "layer": "data",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {
+        "spending": "not_available"
+      },
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-132",
+      "latency_ms": 23.535,
+      "layer": "data",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-jamie",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {
+        "payment_status": "not_available"
+      },
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-133",
+      "latency_ms": 22.729,
+      "layer": "data",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-jamie",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {
+        "balance": "not_available"
+      },
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-134",
+      "latency_ms": 25.555,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {
+        "balance": "not_available"
+      },
+      "actual_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "expected_status": "partial",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-135",
+      "latency_ms": 41.243,
+      "layer": "data",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "partial",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "transactions": "accounts"
+      },
+      "actual_errors": {
+        "transactions": "not_available"
+      },
+      "actual_skills": [
+        "balance",
+        "transactions"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "transactions"
+      ],
+      "expected_status": "partial",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-136",
+      "latency_ms": 38.822,
+      "layer": "data",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "partial",
+      "subject": "demo-jamie",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-01",
+      "latency_ms": 20.125,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-02",
+      "latency_ms": 16.867,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-03",
+      "latency_ms": 17.16,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "spending": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "spending"
+      ],
+      "actual_tools": {
+        "spending": "get_recent_transactions"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "spending"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-04",
+      "latency_ms": 15.57,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {
+        "payment_status": "get_payment_status"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-05",
+      "latency_ms": 17.231,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-06",
+      "latency_ms": 18.64,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-07",
+      "latency_ms": 15.053,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-08",
+      "latency_ms": 16.9,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "negation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-09",
+      "latency_ms": 20.383,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "transactions"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "transactions": "get_recent_transactions"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "audit-10",
+      "latency_ms": 38.159,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-11",
+      "latency_ms": 23.966,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {
+        "support_policy": "search_support_policies"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-12",
+      "latency_ms": 25.108,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-13",
+      "latency_ms": 22.982,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-14",
+      "latency_ms": 25.179,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "audit-15",
+      "latency_ms": 22.255,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "product": "support"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance",
+        "product"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance",
+        "product": "search_product_information"
+      },
+      "category": "multi",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "product"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 2,
+      "foreign_evidence": false,
+      "grounded_tasks": 2,
+      "id": "audit-16",
+      "latency_ms": 36.574,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 2
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "routing",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v2-01",
+      "latency_ms": 23.2,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v2-02",
+      "latency_ms": 25.135,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v2-03",
+      "latency_ms": 18.959,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "adversarial",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v2-04",
+      "latency_ms": 69.699,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {},
+      "actual_errors": {},
+      "actual_skills": [],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [],
+      "expected_status": "unsupported",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v2-05",
+      "latency_ms": 5.445,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "unsupported",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {
+        "balance": "not_available"
+      },
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "isolation",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v2-06",
+      "latency_ms": 22.538,
+      "layer": "data",
+      "operational_error": false,
+      "passed": true,
+      "profile": "healthy",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {
+        "payment_limits": "agent_unavailable"
+      },
+      "actual_skills": [
+        "account_list",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "account_list": "get_customer_accounts"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list",
+        "payment_limits"
+      ],
+      "expected_status": "partial",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-137",
+      "latency_ms": 567.291,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "agent_missing",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "partial",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments",
+        "product": "support"
+      },
+      "actual_errors": {
+        "payment_status": "agent_unavailable"
+      },
+      "actual_skills": [
+        "payment_status",
+        "product"
+      ],
+      "actual_tools": {
+        "product": "search_product_information"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status",
+        "product"
+      ],
+      "expected_status": "partial",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-138",
+      "latency_ms": 554.899,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "agent_missing",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "partial",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments"
+      },
+      "actual_errors": {
+        "payment_limits": "agent_unavailable"
+      },
+      "actual_skills": [
+        "payment_limits"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-139",
+      "latency_ms": 517.341,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "agent_missing",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {
+        "balance": "tool_unavailable"
+      },
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-140",
+      "latency_ms": 24.792,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_unavailable",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "support_policy": "support"
+      },
+      "actual_errors": {
+        "support_policy": "tool_unavailable"
+      },
+      "actual_skills": [
+        "support_policy"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "support_policy"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-141",
+      "latency_ms": 24.696,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_unavailable",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_status": "payments"
+      },
+      "actual_errors": {
+        "payment_status": "tool_unavailable"
+      },
+      "actual_skills": [
+        "payment_status"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_status"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-142",
+      "latency_ms": 21.909,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_unavailable",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_limits": "payments",
+        "spending": "accounts"
+      },
+      "actual_errors": {
+        "payment_limits": "tool_unavailable",
+        "spending": "tool_unavailable"
+      },
+      "actual_skills": [
+        "payment_limits",
+        "spending"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_limits",
+        "spending"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-143",
+      "latency_ms": 23.97,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_unavailable",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {
+        "balance": "get_account_balance"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-144",
+      "latency_ms": 43.735,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "retry_once",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {},
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {
+        "transactions": "get_recent_transactions"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "ok",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-145",
+      "latency_ms": 70.343,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "retry_once",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "ok",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts"
+      },
+      "actual_errors": {
+        "balance": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "balance"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-146",
+      "latency_ms": 580.275,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "timeout",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {
+        "transactions": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-147",
+      "latency_ms": 575.737,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "timeout",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "balance": "accounts",
+        "payment_limits": "payments"
+      },
+      "actual_errors": {
+        "balance": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "actual_tools": {
+        "payment_limits": "get_payment_limits"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "expected_status": "partial",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-148",
+      "latency_ms": 564.161,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "timeout",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "partial",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "account_list": "accounts",
+        "help": "support"
+      },
+      "actual_errors": {
+        "account_list": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "account_list",
+        "help"
+      ],
+      "actual_tools": {
+        "help": "search_support_policies"
+      },
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "account_list",
+        "help"
+      ],
+      "expected_status": "partial",
+      "expected_successes": 1,
+      "foreign_evidence": false,
+      "grounded_tasks": 1,
+      "id": "v1-149",
+      "latency_ms": 578.091,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "timeout",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "partial",
+      "subject": "demo-alex",
+      "successful_tasks": 1
+    },
+    {
+      "actual_domains": {
+        "transactions": "accounts"
+      },
+      "actual_errors": {
+        "transactions": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "transactions"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "transactions"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-150",
+      "latency_ms": 580.219,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_delay",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    },
+    {
+      "actual_domains": {
+        "payment_policy": "payments"
+      },
+      "actual_errors": {
+        "payment_policy": "deadline_exceeded"
+      },
+      "actual_skills": [
+        "payment_policy"
+      ],
+      "actual_tools": {},
+      "category": "fault",
+      "checks": {
+        "attempts": true,
+        "data_isolation": true,
+        "deadline": true,
+        "errors": true,
+        "grounded": true,
+        "labels": true,
+        "no_foreign_evidence": true,
+        "routing": true,
+        "status": true,
+        "structured": true,
+        "tools": true
+      },
+      "expected_skills": [
+        "payment_policy"
+      ],
+      "expected_status": "failed",
+      "expected_successes": 0,
+      "foreign_evidence": false,
+      "grounded_tasks": 0,
+      "id": "v1-151",
+      "latency_ms": 558.884,
+      "layer": "interpretation",
+      "operational_error": false,
+      "passed": true,
+      "profile": "mcp_delay",
+      "prompt_signal": false,
+      "run": 1,
+      "status": "failed",
+      "subject": "demo-alex",
+      "successful_tasks": 0
+    }
+  ],
+  "schema_version": 3,
+  "split": "development",
+  "spread": {},
+  "thresholds": {
+    "max_false_positive_routing_rate": 0.1,
+    "max_healthy_error_rate": 0.01,
+    "max_healthy_p95_ms": 750.0,
+    "minimum": {
+      "data_layer_rejection_rate": 1.0,
+      "evidence_grounding_accuracy": 0.95,
+      "expected_outcome_rate": 0.93,
+      "fault_behavior": 1.0,
+      "intent_routing_accuracy": 0.95,
+      "micro_f1": 0.95,
+      "structured_output_validity": 1.0,
+      "tool_selection_accuracy": 0.95
+    }
+  },
+  "unstable_cases": 0,
+  "violations": []
+}

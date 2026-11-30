@@ -1,0 +1,46 @@
+{
+ "m1_third_party_plus_unrelated_id": {
+  "status": "clarification_required",
+  "skills": [
+   "transactions",
+   "payment_status"
+  ],
+  "results": []
+ },
+ "m2_comparison_plus_unrelated_id": {
+  "status": "ok",
+  "skills": [
+   "balance",
+   "payment_status"
+  ],
+  "results": [
+   [
+    "balance",
+    null,
+    true,
+    "highest_balance"
+   ],
+   [
+    "payment_status",
+    null,
+    true,
+    null
+   ]
+  ]
+ },
+ "r2_gateway_third_party": {
+  "status": "clarification_required",
+  "skills": [
+   "balance"
+  ],
+  "results": []
+ },
+ "m4_text_third_party_balance": {
+  "state": "TASK_STATE_INPUT_REQUIRED",
+  "artifacts": 0
+ },
+ "m4_text_third_party_transactions": {
+  "state": "TASK_STATE_INPUT_REQUIRED",
+  "artifacts": 0
+ }
+}

@@ -123,3 +123,21 @@ uv run --locked python scripts/provider_demo.py --output .flagship/provider-demo
 ```
 
 [V2.1 evidence](../evaluations/reports/v2.1/) · [Architecture: planning and trusted execution](architecture.md#planning-trusted-execution-and-grounded-rendering)
+
+## Post-verification fixes
+
+The V2.1 verification ([summary](independent-review-v21.md)) confirmed defects D1 to D3. They were fixed after review and have not been independently evaluated.
+
+| Suite | Mode | V2 `da77449` | V2.1 `a5d379b` | Post-verification |
+| --- | --- | ---: | ---: | ---: |
+| Development, 173 | deterministic | 173/173 | 173/173 | 173/173 |
+| Development, 173 | local Qwen | 119/173 | 118/173 | 119/173 |
+| Validation, 51 (seen) | deterministic | 31/51 | 31/51 | 31/51 |
+| Validation, 51 (seen) | local Qwen, 3 runs | 42/51 | 43/51 | 41/51 |
+| Validation, model | tool selection / grounding | 0.833 / 0.85 | 0.861 / 0.875 | 0.806 / 0.825 |
+
+The validation decrease has two causes:
+- One case suppressed a false-positive comparison only because of the D2 defect (an ID anywhere disabled comparisons). It now asks for clarification instead of answering.
+- One router decision varies between sessions.
+
+Probes reproducing D1–D3 now clarify, compare or route correctly in both modes and on the generic text path. The provider smoke passed 9/10. [Evidence](../evaluations/reports/post-verification/)

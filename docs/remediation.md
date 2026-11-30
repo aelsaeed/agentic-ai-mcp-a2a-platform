@@ -61,6 +61,22 @@ The reviewer's statuses for earlier findings are recorded alongside the project'
 | R5 | Fixed | Mandatory `foreign_evidence_absence` on every authenticated answer. The data-layer metric is renamed `data_layer_rejection_rate` and kept at a 1.0 coverage floor | [Evaluator tests](../tests/unit/test_evaluation.py) | Ownership is checked against the synthetic fixture |
 | R6 | Fixed | `harbor evaluate --repeat N` | [Aggregation test](../tests/unit/test_evaluation.py) | — |
 | R7 | Unchanged by design | No retry after an attempt timeout | — | — |
-| Grounding and tool selection | Investigated, partially improved | The failure taxonomy shows model-mode losses come from routing, not tool arguments or invented facts. Validation tool selection rose from 0.833 to 0.861 (passes) and grounding from 0.85 to 0.875 (still fails 0.90) | [Taxonomy](../evaluations/reports/v2.1/failure-taxonomy.jsonl), [validation scorecard](../evaluations/reports/v2.1/validation-model.md) | Development model mode still fails routing, tool and grounding gates |
+| Grounding and tool selection | Investigated, partially improved | The failure taxonomy shows model-mode losses come from routing, not tool arguments or invented facts. Validation tool selection rose from 0.833 to 0.861 (passes) and grounding from 0.85 to 0.875 (still fails 0.90). These are seen-split figures. On the V2.1 independent held-out set, tool selection was 0.81 and grounding 0.83, failing both gates | [Taxonomy](../evaluations/reports/v2.1/failure-taxonomy.jsonl), [validation scorecard](../evaluations/reports/v2.1/validation-model.md) | Development model mode still fails routing, tool and grounding gates |
 | Model comparison | Blocked | Only Qwen 2.5 3B Q4_K_M is installed. A stronger model needs approval to download weights and a GPU runtime | [Final review](final-review.md#model-comparison) | — |
 | H1 | Partially fixed | V2 held-out: 65% exact offline, 72% with the model. V2.1 has no independent held-out score | [Review summary](independent-review-v2.md) | Requires a fresh external held-out set |
+
+## Independent verification of `a5d379b` and post-review fixes
+
+The final verification of V2.1 rated it 7.4/10, MINOR REMEDIATION REQUIRED, on 139 fresh held-out scenarios. It reproduced every engineering claim and found 0 foreign records in 234 authenticated replays. It confirmed two blocking classes of incorrect `ok` answers. Aggregates and caveats are in [the V2.1 verification summary](independent-review-v21.md).
+
+The fixes below were made by the session that ran that verification, after it had seen case-level failures. They need a fresh independent held-out run.
+
+| ID | Status | Change | Regression evidence | Remaining limitation |
+| --- | --- | --- | --- | --- |
+| D1 | Fixed, awaiting independent verification | The third-party check runs per read after binding, in both modes and on the generic A2A text path. Only a read bound to an explicit account or payment ID is exempt; an ID elsewhere, including in a declined clause, exempts nothing. The model's `reference` label is no longer overwritten by an ID anywhere in the text. Offline rules add relation-as-owner phrasing ("what my brother spent") and exempt payees ("paid my sister") | [Gateway offline and model cases, generic text path](../tests/e2e/test_reasoning.py) | Offline detection is structural English; model-mode detection depends on the model's judgement |
+| D2 | Fixed, awaiting independent verification | A planned comparison stays a comparison when other reads name IDs. In model mode a comparison may refine a router-selected account list or balance. Offline, a recognized comparison is declined, including on the generic text path | [Comparison with an unrelated ID, account-list refinement, offline decline](../tests/e2e/test_reasoning.py) | Offline does not recognize comparisons phrased without an account selection |
+| D3 | Fixed | Offline comparison detection is structural: an account selection plus a superlative or money comparative. "The most I can send" and "the most recent purchases" route normally | [Structural comparison cases](../tests/unit/test_model_and_policy.py) | — |
+| D4 | Open | Model-mode false-positive routing 0.29 above the 0.20 ceiling | — | Model judgement |
+| D5 | Reduced | The generic text path makes one narrow facets call, not two, and only for unbound private reads | — | The call is still outside the agent's execution semaphore |
+| D6 | Partially addressed | Renamed the test that exercises the structural third-party rule. Averaged ceiling gates under `--repeat`, the optional data-layer gate in the V1 thresholds file, and taxonomy undercounting remain | — | — |
+| D7 | Open | Offline vague requests can return `unsupported` | — | Documented |
