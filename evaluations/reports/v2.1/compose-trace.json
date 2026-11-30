@@ -1,0 +1,57 @@
+{
+  "correlation_id": "94d651419cb64ebbae4c6694d807b76a",
+  "failure": {
+    "correlation_id": "557f3e22562c4ff7b2482c2a985e6685",
+    "error": "not_available",
+    "error_operations": [
+      "agent.execute",
+      "mcp.invoke",
+      "route.branch",
+      "tool.get_account_balance"
+    ],
+    "trace_id": "b89fa708be9b70f284d53cc5001471df"
+  },
+  "prometheus_targets_up": {
+    "accounts": 1,
+    "gateway": 1,
+    "mcp": 1,
+    "payments": 1,
+    "support": 1
+  },
+  "services": [
+    "accounts",
+    "gateway",
+    "mcp",
+    "payments",
+    "support"
+  ],
+  "span_counts": {
+    "a2a.delegate": 3,
+    "a2a.rpc": 3,
+    "agent.execute": 3,
+    "gateway.ask": 1,
+    "mcp.client": 3,
+    "mcp.invoke": 3,
+    "mcp.rpc": 3,
+    "route.branch": 3,
+    "route.plan": 1,
+    "tool.get_account_balance": 1,
+    "tool.get_payment_status": 1,
+    "tool.search_support_policies": 1
+  },
+  "tool_parent_edges": [
+    {
+      "child": "tool.get_account_balance",
+      "parent": "mcp.rpc"
+    },
+    {
+      "child": "tool.get_payment_status",
+      "parent": "mcp.rpc"
+    },
+    {
+      "child": "tool.search_support_policies",
+      "parent": "mcp.rpc"
+    }
+  ],
+  "trace_id": "864d0fee63f73ffc02b7b8341462d046"
+}

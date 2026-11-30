@@ -1,0 +1,32 @@
+{
+  "case": "mcp_delay fault, 650 ms budget, 30 requests per condition",
+  "before_v2": {
+    "idle": {
+      "outcomes(error,attempts,task_id_known)": {
+        "('deadline_exceeded', 1, True)": 30
+      },
+      "max_ms": 598
+    },
+    "cpu_starved": {
+      "outcomes(error,attempts,task_id_known)": {
+        "('deadline_exceeded', 1, True)": 27,
+        "('deadline_exceeded', 0, False)": 3
+      },
+      "max_ms": 841
+    }
+  },
+  "after_v2_1": {
+    "idle": {
+      "outcomes(error,attempts,task_id_known)": {
+        "('deadline_exceeded', 1, True)": 30
+      },
+      "max_ms": 597
+    },
+    "cpu_starved": {
+      "outcomes(error,attempts,task_id_known)": {
+        "('deadline_exceeded', 1, True)": 30
+      },
+      "max_ms": 672
+    }
+  }
+}

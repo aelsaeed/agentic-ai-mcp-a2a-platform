@@ -4,8 +4,10 @@
 
 - The platform uses two synthetic customers and a small USD-only fixture. It exposes read-only tools and intentionally omits money movement.
 - A2A coverage targets version 1.0 JSON-RPC, including plain-text synchronous requests, streaming, an input-required continuation and owner-scoped cancellation. MCP coverage targets modern Streamable HTTP with the pinned SDK.
-- Model mode adds semantic routing and bounded Accounts reasoning. The comparative workflow selects a read sequence and cites validated balances. The host computes the final amount and ordering. Payments and Support remain deterministic.
-- Evaluation examples used for development carry no independent generalization claim. Held-out prompts wait for an external evaluator.
+- Model mode adds a closed semantic plan and bounded Accounts reasoning. The planner decides whether a request needs a comparison and whose records it concerns. The comparative workflow selects a read sequence and cites validated balances. The host computes the final amount and ordering. Payments and Support remain deterministic. The only multi-step workflow is the own-account balance comparison.
+- Offline mode keeps deterministic rules for reproducibility. It recognizes comparisons only through a short vocabulary and declines them as `unsupported`. Third-party detection uses structural English rules. Paraphrase coverage is limited: on the V2 independent held-out set, offline intent routing was 0.75 and exact outcomes 65%.
+- On that held-out set the V2 local Qwen 2.5 3B configuration routed 0.80–0.81 of intents. Tool selection (0.71–0.72) and grounding (0.73–0.74) were below the 0.85 and 0.90 screening gates, and it completed 3 of 10 comparisons. V2.1 changes target these failures but have no independent held-out score yet. Only one local model was available for comparison.
+- Evaluation examples used for development carry no independent generalization claim. A fresh held-out set is required for each candidate whose predecessor's held-out failures informed its changes.
 - The optional model and its nearby latency profile are deployment-specific. Small models can choose inadequate evidence, need correction, or fail within the budget. The benchmark's local offline load cells characterize orchestration on one workstation.
 - The repository and validation are local. Hosted GitHub Actions is pending repository publication.
 

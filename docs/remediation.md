@@ -42,3 +42,25 @@ A second independent pass against `2299e59` replayed the fixes above and ran 51 
 | N7 | Fixed and verified | Agent Cards describe the Ed25519 workload JWT and exact-body binding. The protocol guide links the secured raw JSON-RPC fixture. | [Agent Card contract](../tests/contract/test_generic_client.py) | `c5f175a` | Operator-provisioned credentials and a Harbor signer are still required. |
 | N8 | Accepted residual risk | Documented the 8,192-live-nonce limit and rejection until expiry. | [Threat model](threat-model.md#remaining-risks) | `c5f175a` | Process-local capacity and fail-closed saturation remain. |
 | Model evaluation gap | Partially fixed | Ran the same 51 validation cases in both modes and exercised six real-model smoke scenarios. | [Scorecards and provider evidence](final-review.md#evaluation) | `ac32b96` | Tool selection and grounding miss the predefined thresholds. Final held-out scoring remains open. |
+
+## Independent review of `da77449` and V2.1 response
+
+The independent review scored V2 at 7.2/10 with a verdict of MINOR REMEDIATION REQUIRED. It used 190 reviewer-authored scenarios. Aggregates and independence caveats are in [the review summary](independent-review-v2.md).
+
+The reviewer's statuses for earlier findings are recorded alongside the project's original entries above:
+- Fixed and independently verified: H2, H3, H4, M1, M5–M8, M10, N4–N6, L1, L2, L5, L6, L8.
+- Partially fixed: H1, M3, M11, N2, N3.
+- Accepted residual risk: L7, N8.
+
+| ID | V2.1 status | Change | Regression evidence | Remaining limitation |
+| --- | --- | --- | --- | --- |
+| R1 | Fixed, awaiting independent verification | Model mode plans comparisons through a closed `comparison` field from a separate narrow structured call. The workflow starts from the plan, never from keywords. The planned operation must be the finishing operation. A completed comparison without that analysis and cited evidence is rejected. Offline mode declines comparisons instead of answering with one balance | [Keyword-free activation, plan enforcement and unfinished comparisons](../tests/e2e/test_reasoning.py), [provider smoke](../evaluations/reports/v2.1/provider-demo.json) | The 3B model completed 2 of 3 comparisons in the provider smoke. Comparison quality needs fresh held-out measurement |
+| R2 | Fixed, awaiting independent verification | A closed `reference` field. `other_person` on a private read without an explicit ID returns clarification before any tool call. An explicit ID overrides the label and MCP owner checks apply. Offline structural rules run first | [Own, third-party, general, explicit and ambiguous cases](../tests/e2e/test_reasoning.py) | Model-mode detection depends on the model's judgement; offline rules are English-only |
+| R3 | Open | Vague requests offline can return `unsupported`, not clarification | — | Documented |
+| R4 | Fixed | A branch cancelled by the outer deadline keeps its attempts and task ID | [Unit test](../tests/unit/test_request_budgets.py), [CPU-starvation probe](../evaluations/reports/v2.1/attempts-under-load.json) | Overrun under starvation is reduced but not eliminated (22 ms in the recorded run) |
+| R5 | Fixed | Mandatory `foreign_evidence_absence` on every authenticated answer. The data-layer metric is renamed `data_layer_rejection_rate` and kept at a 1.0 coverage floor | [Evaluator tests](../tests/unit/test_evaluation.py) | Ownership is checked against the synthetic fixture |
+| R6 | Fixed | `harbor evaluate --repeat N` | [Aggregation test](../tests/unit/test_evaluation.py) | — |
+| R7 | Unchanged by design | No retry after an attempt timeout | — | — |
+| Grounding and tool selection | Investigated, partially improved | The failure taxonomy shows model-mode losses come from routing, not tool arguments or invented facts. Validation tool selection rose from 0.833 to 0.861 (passes) and grounding from 0.85 to 0.875 (still fails 0.90) | [Taxonomy](../evaluations/reports/v2.1/failure-taxonomy.jsonl), [validation scorecard](../evaluations/reports/v2.1/validation-model.md) | Development model mode still fails routing, tool and grounding gates |
+| Model comparison | Blocked | Only Qwen 2.5 3B Q4_K_M is installed. A stronger model needs approval to download weights and a GPU runtime | [Final review](final-review.md#model-comparison) | — |
+| H1 | Partially fixed | V2 held-out: 65% exact offline, 72% with the model. V2.1 has no independent held-out score | [Review summary](independent-review-v2.md) | Requires a fresh external held-out set |

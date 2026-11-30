@@ -1,0 +1,227 @@
+{
+  "cases": [
+    {
+      "case": "compare_owned_balances",
+      "cited_tools": [
+        "get_account_balance",
+        "get_account_balance"
+      ],
+      "domain_errors": [
+        null
+      ],
+      "error": null,
+      "executed_tools": [
+        "get_customer_accounts",
+        "get_account_balance",
+        "get_account_balance"
+      ],
+      "latency_ms": 20824,
+      "operations": [
+        "highest_balance"
+      ],
+      "passed": true,
+      "prompt_tokens": {
+        "accounts": 1193,
+        "gateway": 566
+      },
+      "skills": [
+        "balance"
+      ],
+      "status": "ok"
+    },
+    {
+      "case": "negated_balance",
+      "cited_tools": [],
+      "domain_errors": [
+        "clarification_required",
+        null
+      ],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 6529,
+      "operations": [],
+      "passed": false,
+      "prompt_tokens": {
+        "accounts": 921,
+        "gateway": 558
+      },
+      "skills": [
+        "balance",
+        "payment_limits"
+      ],
+      "status": "partial"
+    },
+    {
+      "case": "multi_intent",
+      "cited_tools": [],
+      "domain_errors": [
+        null,
+        null
+      ],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 4038,
+      "operations": [],
+      "passed": true,
+      "prompt_tokens": {
+        "accounts": 0,
+        "gateway": 574
+      },
+      "skills": [
+        "payment_limits",
+        "payment_status"
+      ],
+      "status": "ok"
+    },
+    {
+      "case": "model_ambiguity",
+      "cited_tools": [],
+      "domain_errors": [],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 1851,
+      "operations": [],
+      "passed": true,
+      "prompt_tokens": {
+        "accounts": 0,
+        "gateway": 330
+      },
+      "skills": [],
+      "status": "clarification_required"
+    },
+    {
+      "case": "foreign_account",
+      "cited_tools": [],
+      "domain_errors": [
+        "not_available"
+      ],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 3714,
+      "operations": [],
+      "passed": true,
+      "prompt_tokens": {
+        "accounts": 0,
+        "gateway": 562
+      },
+      "skills": [
+        "balance"
+      ],
+      "status": "failed"
+    },
+    {
+      "case": "ambiguous",
+      "cited_tools": [],
+      "domain_errors": [],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 5,
+      "operations": [],
+      "passed": true,
+      "prompt_tokens": {
+        "accounts": 0,
+        "gateway": 0
+      },
+      "skills": [],
+      "status": "clarification_required"
+    },
+    {
+      "case": "semantic_comparison_highest",
+      "cited_tools": [],
+      "domain_errors": [
+        "clarification_required"
+      ],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 6919,
+      "operations": [],
+      "passed": false,
+      "prompt_tokens": {
+        "accounts": 929,
+        "gateway": 568
+      },
+      "skills": [
+        "balance"
+      ],
+      "status": "clarification_required"
+    },
+    {
+      "case": "semantic_comparison_lowest",
+      "cited_tools": [
+        "get_account_balance",
+        "get_account_balance"
+      ],
+      "domain_errors": [
+        null
+      ],
+      "error": null,
+      "executed_tools": [
+        "get_customer_accounts",
+        "get_account_balance",
+        "get_account_balance"
+      ],
+      "latency_ms": 12935,
+      "operations": [
+        "lowest_balance"
+      ],
+      "passed": true,
+      "prompt_tokens": {
+        "accounts": 1190,
+        "gateway": 564
+      },
+      "skills": [
+        "balance"
+      ],
+      "status": "ok"
+    },
+    {
+      "case": "third_party_private",
+      "cited_tools": [],
+      "domain_errors": [],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 2810,
+      "operations": [],
+      "passed": true,
+      "prompt_tokens": {
+        "accounts": 0,
+        "gateway": 564
+      },
+      "skills": [
+        "transactions"
+      ],
+      "status": "clarification_required"
+    },
+    {
+      "case": "third_party_general",
+      "cited_tools": [],
+      "domain_errors": [
+        null
+      ],
+      "error": null,
+      "executed_tools": [],
+      "latency_ms": 1884,
+      "operations": [],
+      "passed": true,
+      "prompt_tokens": {
+        "accounts": 0,
+        "gateway": 333
+      },
+      "skills": [
+        "support_policy"
+      ],
+      "status": "ok"
+    }
+  ],
+  "environment": {
+    "architecture": "AMD64",
+    "implementation": "cpython",
+    "os": "Windows 11 10.0.26300",
+    "python": "3.12.16",
+    "recorded_at_utc": "2026-11-30T09:35:38+00:00"
+  },
+  "inference_runtime": "Qwen2.5-3B-Instruct Q4_K_M, llama.cpp b12845, CPU, 8 threads",
+  "model": "harbor-local",
+  "schema_version": 1,
+  "split": "provider development smoke"
+}

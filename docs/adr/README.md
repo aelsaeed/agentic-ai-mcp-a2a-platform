@@ -11,3 +11,4 @@
 - [009 Secured deployment boundaries](009-deployment.md)
 - [010 Trusted traces and redacted diagnostics](010-telemetry.md)
 - [011 Scoped discovery and serialized SQLite](011-mcp-cache-storage.md)
+- [012 Closed semantic plan with trusted enforcement](012-semantic-plan.md)

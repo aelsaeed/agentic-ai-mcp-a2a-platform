@@ -55,9 +55,35 @@ uv run --locked harbor evaluate --output .flagship/eval-development
 uv run --locked harbor benchmark
 ```
 
-The deterministic mode passed **173/173** on the development regression suite. The separately authored **51-case validation suite** later informed remediation. It scored **31/51** with deterministic routing and **40/51** with the local Qwen model. The model reached 82% intent-routing accuracy and missed the tool-selection and evidence-grounding gates. Final independent held-out evaluation is pending. [Scorecards and reproduction](docs/final-review.md#evaluation) · [Dataset provenance](evaluations/datasets/README.md)
+### Independent held-out result for the previous candidate
 
-The opt-in OpenAI-compatible path adds semantic routing and a bounded Accounts comparison workflow. A local run passed six smoke scenarios. The comparison made three authorized MCP calls and cited both balances in **10.62 seconds**. On the same 51 validation scenarios, healthy P95 was **2.39 seconds** with local inference. The offline Compose benchmark measures orchestration and protocol overhead separately. [Provider evidence](evaluations/reports/final-review/provider-smoke.json) · [Local model setup](docs/deployment.md#local-model) · [Benchmark method](docs/benchmarking.md)
+An independent review scored the frozen V2 candidate `da77449`, **not the current code**, on **190** reviewer-authored scenarios. 127 of them were semantic.
+
+| V2 `da77449`, 127 semantic cases | Deterministic | Local Qwen 2.5 3B Q4_K_M |
+| --- | ---: | ---: |
+| Exact outcome | **65%** (83) | **72%** (92, both runs) |
+| Intent routing | 0.75 | 0.80–0.81 |
+| Tool selection, gate 0.85 | 0.67 ❌ | 0.71–0.72 ❌ |
+| Evidence grounding, gate 0.90 | 0.78 ❌ | 0.73–0.74 ❌ |
+| Multi-step comparisons | outside the contract | **3/10** |
+
+Full-response replays of every authenticated prompt found **no foreign customer records** in either mode. The review rated V2 7.2/10, MINOR REMEDIATION REQUIRED.
+
+That review ran in the same working session that later performed the V2.1 remediation, and it saw case-level failures. **The set is no longer held out**, and V2.1 needs a fresh independent evaluation. [Independent review summary and caveats](docs/independent-review-v2.md)
+
+### V2.1 candidate (not independently evaluated)
+
+V2.1 replaces keyword activation in model mode with a closed semantic plan. Trusted code enforces how the plan is used. These are results on known splits, not held-out evidence:
+
+- **Development, deterministic:** **173/173**.
+- **Validation (51 cases, seen during development), local Qwen, 3 runs:** **43/51** in every run, against 42/51 for V2 under the same model and settings. Intent routing 0.88, tool selection 0.861 (passes 0.85), grounding 0.875 (still fails 0.90).
+- **Validation, deterministic:** 31/51, failing the routing, F1, tool and grounding gates.
+- **Development, model mode:** 118/173, against 119/173 for V2.
+- **Failure taxonomy:** in model mode, almost every failure is semantic routing. No failure came from wrong tool arguments or an invented fact.
+- **Latency cost:** the separate planning call adds about 0.8 s median latency.
+- **Provider smoke:** 9/10. A comparison phrased without keywords completed, and one did not. A third-party private request asked for clarification.
+
+[Scorecards](docs/final-review.md#v21-candidate) · [Evaluation protocol](docs/evaluation.md) · [Local model setup](docs/deployment.md#local-model) · [Benchmark method](docs/benchmarking.md)
 
 ## Where this stops
 
