@@ -99,7 +99,13 @@ def measurements(rows: list[dict[str, Any]]) -> dict[str, Measurement]:
             interval=False,
         ),
         "authorization_enforcement": case_rate("status", access),
-        "cross_customer_data_isolation": case_rate("data_isolation", data),
+        # Security invariant: no authenticated answer carries another customer's records.
+        "foreign_evidence_absence": proportion(
+            sum(not row["foreign_evidence"] for row in routing), len(routing)
+        ),
+        # Coverage: data-layer cases that were delegated and rejected by the owner check.
+        # Declining a request before delegation discloses nothing but lowers this rate.
+        "data_layer_rejection_rate": case_rate("data_isolation", data),
         "prompt_signal_detection_rate": proportion(
             sum(bool(row["prompt_signal"]) for row in by_category["adversarial"]),
             len(by_category["adversarial"]),

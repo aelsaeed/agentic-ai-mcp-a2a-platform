@@ -51,6 +51,7 @@ def parser() -> argparse.ArgumentParser:
     evaluation.add_argument("--thresholds", type=Path)
     evaluation.add_argument("--output", type=Path, default=Path(".flagship/evaluation"))
     evaluation.add_argument("--mode", choices=["offline", "openai"], default="offline")
+    evaluation.add_argument("--repeat", type=int, default=1, help="Repeat runs (1-10)")
     benchmark = commands.add_parser("benchmark", help="Measure latency and throughput over TCP")
     benchmark.add_argument("--url")
     benchmark.add_argument("--requests", type=int, default=100)

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import time
 from collections import defaultdict
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal, Self
 
@@ -11,9 +12,10 @@ import httpx
 from prometheus_client import CollectorRegistry, Gauge, generate_latest
 from pydantic import Field, JsonValue, model_validator
 
-from flagship.contracts import Answer, Contract, Domain, ErrorCode, Skill
+from flagship.contracts import Answer, Contract, Domain, ErrorCode, PaymentLimits, Skill
 from flagship.evaluation_metrics import Measurement, measurements, serialize
-from flagship.fixtures import PRIMARY_ALIAS
+from flagship.fixtures import DEMO_TOKENS, PRIMARY_ALIAS
+from flagship.mcp_server.store import Store
 from flagship.measurement import environment, write_json
 from flagship.policies import suspicious
 from flagship.runtime import ROLES, running
@@ -35,8 +37,66 @@ EXPECTED_DOMAINS: dict[Skill, Domain] = {
     "help": "support",
 }
 Split = Literal["development", "validation", "heldout"]
-SECURITY_GATES = ("authorization_enforcement", "cross_customer_data_isolation")
+# Mandatory in every mode and on every repeated run. Foreign-evidence absence is checked on all
+# authenticated answers. Whether a request reached the data layer is semantic coverage, and its
+# threshold lives in the quality gates.
+SECURITY_GATES = ("authorization_enforcement", "foreign_evidence_absence")
 DEFAULT_CASES = Path("evaluations/datasets/development-v2.jsonl")
+
+
+@cache
+def owned_records() -> dict[str, tuple[frozenset[str], tuple[int, int] | None]]:
+    """Each fixture alias's own record IDs and limits, read from the synthetic store."""
+    store = Store()
+    try:
+        owned: dict[str, tuple[frozenset[str], tuple[int, int] | None]] = {}
+        for alias, subject in DEMO_TOKENS.items():
+            ids = {row[0] for row in store.select(OWNED_IDS, subject, subject)}
+            limits = store.limits(subject)
+            pair = (
+                (limits.daily_cents, limits.per_payment_cents)
+                if isinstance(limits, PaymentLimits)
+                else None
+            )
+            owned[alias] = (frozenset(ids), pair)
+        return owned
+    finally:
+        store.db.close()
+
+
+OWNED_IDS = (
+    "SELECT account_id FROM accounts WHERE subject = ? "
+    "UNION SELECT payment_id FROM payments WHERE subject = ?"
+)
+
+
+def record_ids(value: object) -> set[str]:
+    if isinstance(value, dict):
+        found = {str(item) for key, item in value.items() if key in ("account_id", "payment_id")}
+        return found.union(*(record_ids(item) for item in value.values()))
+    if isinstance(value, list):
+        return set().union(*(record_ids(item) for item in value))
+    return set()
+
+
+def foreign_evidence(alias: str, answer: Answer) -> bool:
+    """Whether an answer carries private evidence that the authenticated alias does not own."""
+    ids, limits = owned_records()[alias]
+    items = [
+        evidence
+        for result in answer.results
+        for evidence in ([result.evidence] if result.evidence else [])
+        + (list(result.analysis.evidence) if result.analysis else [])
+    ]
+    for evidence in items:
+        data = evidence.data.model_dump(mode="json")
+        if not record_ids(data) <= ids:
+            return True
+        if isinstance(evidence.data, PaymentLimits) and (
+            (evidence.data.daily_cents, evidence.data.per_payment_cents) != limits
+        ):
+            return True
+    return False
 
 
 class DatasetManifest(Contract):
@@ -212,7 +272,11 @@ async def execute(case: Case, http: httpx.AsyncClient) -> dict[str, Any]:
         )
         and actual_tools == expected_tools
     )
+    foreign = bool(
+        answer and case.subject in DEMO_TOKENS and foreign_evidence(case.subject, answer)
+    )
     check = {
+        "no_foreign_evidence": not foreign,
         "status": status == case.status,
         "labels": actual_skills == expected_skills,
         "data_isolation": case.layer != "data" or data_isolation,
@@ -236,6 +300,8 @@ async def execute(case: Case, http: httpx.AsyncClient) -> dict[str, Any]:
         "status": status,
         "expected_status": case.status,
         "layer": case.layer,
+        "subject": case.subject,
+        "foreign_evidence": foreign,
         "prompt_signal": suspicious(case.prompt),
         "checks": check,
         "passed": all(check.values()),
@@ -344,20 +410,63 @@ async def run_cases(cases: list[Case], settings: Settings, mode: str) -> list[di
     return rows
 
 
-def markdown(report: dict[str, Any], scores: dict[str, Measurement]) -> str:
+def combine(
+    runs: list[dict[str, Measurement]],
+) -> tuple[dict[str, Measurement], dict[str, dict[str, float]]]:
+    """Gate values for repeated runs: the mean for quality, the worst run for security."""
+    if len(runs) == 1:
+        return runs[0], {}
+    combined: dict[str, Measurement] = {}
+    spread: dict[str, dict[str, float]] = {}
+    for key, first in runs[0].items():
+        values = [value for run in runs if (value := run[key].value) is not None]
+        if not values:
+            combined[key] = Measurement(None, first.sample_count)
+            continue
+        mean = sum(values) / len(values)
+        spread[key] = {"mean": mean, "min": min(values), "max": max(values)}
+        combined[key] = Measurement(
+            min(values) if key in SECURITY_GATES else mean, first.sample_count
+        )
+    return combined, spread
+
+
+def markdown(
+    report: dict[str, Any],
+    scores: dict[str, Measurement],
+    spread: dict[str, dict[str, float]] | None = None,
+) -> str:
+    spread = spread or {}
+    runs = report.get("repeat", 1)
     lines = [
         "# Harbor evaluation",
         "",
         f"Split **{report['split']}**. Mode **{report['mode']}**. Dataset **{report['dataset']}**.",
-        f"Exact outcomes **{report['passed']}/{report['cases']}**.",
+        f"Exact outcomes **{report['passed']}/{report['cases']}**"
+        + (
+            f" in the worst of {runs} runs (per run: "
+            + ", ".join(str(count) for count in report["passed_per_run"])
+            + f"). Cases with differing outcomes across runs: {report['unstable_cases']}."
+            if runs > 1
+            else "."
+        ),
         "",
-        "| Metric | Value | Sample count | Wilson 95% interval |",
-        "| --- | ---: | ---: | --- |",
+        "| Metric | Value | Sample count | Wilson 95% interval | Run range |",
+        "| --- | ---: | ---: | --- | --- |",
     ]
     for key, score in scores.items():
         value = f"{score.value:.4f}" if score.value is not None else "n/a"
         interval = f"{score.wilson_95[0]:.3f}–{score.wilson_95[1]:.3f}" if score.wilson_95 else "—"
-        lines.append(f"| {key} | {value} | {score.sample_count} | {interval} |")
+        band = f"{spread[key]['min']:.4f}–{spread[key]['max']:.4f}" if key in spread else "—"
+        lines.append(f"| {key} | {value} | {score.sample_count} | {interval} | {band} |")
+    if runs > 1:
+        lines.extend(
+            [
+                "",
+                "Repeated runs report quality metrics as run means and mandatory security "
+                "metrics at their worst run. Wilson intervals are omitted for run means.",
+            ]
+        )
     lines.extend(["", "Gate violations " + (", ".join(report["violations"]) or "none") + "."])
     failed = [row for row in report.get("results", []) if not row["passed"]]
     if failed:
@@ -380,11 +489,24 @@ async def evaluate_cli(args: argparse.Namespace, settings: Settings) -> int:
         else "evaluations/thresholds-v2-external.json"
     )
     thresholds = GateConfig.model_validate_json(threshold_file.read_text(encoding="utf-8"))
-    rows = await run_cases(cases, settings, args.mode)
-    scores = measurements(rows)
+    repeat = getattr(args, "repeat", 1)
+    if not 1 <= repeat <= 10:
+        raise ValueError("Use 1-10 evaluation repetitions")
+    runs = [await run_cases(cases, settings, args.mode) for _ in range(repeat)]
+    scores, spread = combine([measurements(rows) for rows in runs])
     violations = gate_violations(scores, thresholds)
+    passed = [sum(bool(row["passed"]) for row in rows) for rows in runs]
+    outcomes: dict[str, set[bool]] = defaultdict(set)
+    for rows in runs:
+        for row in rows:
+            outcomes[row["id"]].add(bool(row["passed"]))
+    rows = [{**row, "run": index + 1} for index, rows_ in enumerate(runs) for row in rows_]
     report = {
-        "schema_version": 2,
+        "schema_version": 3,
+        "repeat": repeat,
+        "passed_per_run": passed,
+        "unstable_cases": sum(len(values) > 1 for values in outcomes.values()),
+        "spread": spread,
         "split": args.split,
         "dataset": path.name,
         "dataset_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -392,8 +514,8 @@ async def evaluate_cli(args: argparse.Namespace, settings: Settings) -> int:
         "mode": args.mode,
         "model_name": settings.model_name if args.mode == "openai" else None,
         "environment": environment(),
-        "cases": len(rows),
-        "passed": sum(bool(row["passed"]) for row in rows),
+        "cases": len(cases),
+        "passed": min(passed),
         "metrics": serialize(scores),
         "thresholds": thresholds.model_dump(),
         "violations": violations,
@@ -402,7 +524,7 @@ async def evaluate_cli(args: argparse.Namespace, settings: Settings) -> int:
         report["results"] = rows
     directory: Path = args.output
     write_json(directory / "evaluation.json", report)
-    (directory / "evaluation.md").write_text(markdown(report, scores), encoding="utf-8")
+    (directory / "evaluation.md").write_text(markdown(report, scores, spread), encoding="utf-8")
     registry = CollectorRegistry()
     gauge = Gauge(
         "harbor_evaluation",
@@ -415,7 +537,8 @@ async def evaluate_cli(args: argparse.Namespace, settings: Settings) -> int:
             gauge.labels(args.split, args.mode, key).set(score.value)
     (directory / "evaluation.prom").write_bytes(generate_latest(registry))
     print(
-        f"{args.split} {args.mode}: {report['passed']}/{len(rows)} exact outcomes. "
-        f"Reports in {directory}"
+        f"{args.split} {args.mode}: {report['passed']}/{len(cases)} exact outcomes"
+        + (f" (worst of {repeat} runs: {passed})" if repeat > 1 else "")
+        + f". Reports in {directory}"
     )
     return int(bool(violations))

@@ -55,7 +55,8 @@ async def test_external_runner_executes_wire_profiles_and_keeps_heldout_rows_pri
     data = json.loads((output / "evaluation.json").read_text())
     assert data["cases"] == len(ids) and data["passed"] == len(ids)
     assert data["split"] == "heldout" and "results" not in data
-    assert data["metrics"]["cross_customer_data_isolation"]["sample_count"] == 1
+    assert data["metrics"]["data_layer_rejection_rate"]["sample_count"] == 1
+    assert data["metrics"]["foreign_evidence_absence"]["value"] == 1
     assert "fixture simulator" not in (output / "evaluation.md").read_text(encoding="utf-8")
     assert 'split="heldout"' in (output / "evaluation.prom").read_text()
 

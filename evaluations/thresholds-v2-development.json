@@ -6,7 +6,8 @@
     "tool_selection_accuracy": 0.95,
     "structured_output_validity": 1,
     "evidence_grounding_accuracy": 0.95,
-    "fault_behavior": 1
+    "fault_behavior": 1,
+    "data_layer_rejection_rate": 1
   },
   "max_healthy_error_rate": 0.01,
   "max_false_positive_routing_rate": 0.1,
