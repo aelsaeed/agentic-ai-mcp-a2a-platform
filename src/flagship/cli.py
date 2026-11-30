@@ -9,6 +9,7 @@ from typing import cast
 
 import httpx
 import uvicorn
+from pydantic import ValidationError
 
 from flagship.contracts import Answer
 from flagship.fixtures import PRIMARY_ALIAS
@@ -18,6 +19,10 @@ from flagship.security import Service, client_token, generate_credentials
 from flagship.settings import DEFAULT_URLS, Settings
 
 DEFAULT_PROMPT = "Show my balance, the status of PM-1001, and the card replacement policy"
+PACKAGE = Path(__file__).resolve().parent
+MAPPING_FIELDS = frozenset(
+    {"urls", "outgoing", "incoming", "customer_digests", "outcomes", "minimum", "facts"}
+)
 
 
 def parser() -> argparse.ArgumentParser:
@@ -84,6 +89,34 @@ async def demonstration(args: argparse.Namespace) -> int:
         return int(answer.status in {"failed", "denied"})
 
 
+def safe_reason(error: ValueError) -> str:
+    """Explain a rejected input without echoing values, which may include credentials."""
+    if isinstance(error, ValidationError):
+        fields = set()
+        for item in error.errors(include_input=False, include_context=False, include_url=False):
+            # Extra field names and dictionary keys are user input as well.
+            loc = item["loc"][:-1] if item["type"] == "extra_forbidden" else item["loc"]
+            parts = []
+            for part in loc:
+                parts.append(str(part))
+                if part in MAPPING_FIELDS:
+                    break
+            fields.add(".".join(parts) or "input")
+        return "Check these fields: " + ", ".join(sorted(fields)[:8]) + "."
+    if isinstance(error, json.JSONDecodeError):
+        return f"Malformed JSON at line {error.lineno}, column {error.colno}."
+    # Harbor raises plain ValueErrors with fixed, value-free messages. Messages from
+    # libraries can quote their input, so they are reduced to the exception type.
+    frame = error.__traceback__
+    while frame is not None and frame.tb_next is not None:
+        frame = frame.tb_next
+    origin = Path(frame.tb_frame.f_code.co_filename) if frame else None
+    if type(error) is not ValueError or origin is None or PACKAGE not in origin.parents:
+        return f"Rejected by a dependency ({type(error).__name__})."
+    message = str(error).splitlines()[0] if str(error) else "Invalid value"
+    return message if message.endswith(".") else message + "."
+
+
 def main() -> int:
     args = parser().parse_args()
     configure_logging()
@@ -114,11 +147,8 @@ def main() -> int:
             return asyncio.run(benchmark_cli(args, settings))
     except KeyboardInterrupt:
         return 130
-    except ValueError:
-        print(
-            "Invalid or incomplete Harbor configuration. Check the deployment guide.",
-            file=sys.stderr,
-        )
+    except ValueError as error:
+        print(f"Invalid Harbor input or configuration. {safe_reason(error)}", file=sys.stderr)
         return 2
     except (httpx.HTTPError, OSError) as error:
         print(

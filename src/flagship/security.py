@@ -130,12 +130,19 @@ class LinkAuth:
         else:
             configuration = credentials(role, path)
             for link, value in configuration.outgoing.items():
-                signing = load_pem_private_key(value.encode(), password=None)
+                try:
+                    signing = load_pem_private_key(value.encode(), password=None)
+                except (TypeError, ValueError):
+                    # The parser's message may describe key material, so replace it.
+                    raise ValueError(f"Unreadable signing key for link {link}") from None
                 if not isinstance(signing, Ed25519PrivateKey):
                     raise ValueError("Expected an Ed25519 signing key")
                 self.signing[link] = signing
             for link, value in configuration.incoming.items():
-                public = load_pem_public_key(value.encode())
+                try:
+                    public = load_pem_public_key(value.encode())
+                except (TypeError, ValueError):
+                    raise ValueError(f"Unreadable verification key for link {link}") from None
                 if not isinstance(public, Ed25519PublicKey):
                     raise ValueError("Expected an Ed25519 verification key")
                 self.verifying[link] = public

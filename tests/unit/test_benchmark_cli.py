@@ -98,3 +98,39 @@ def test_cli_keys_and_public_demo_rejection(tmp_path, monkeypatch) -> None:
     assert cli.main() == 0
     work = json.loads((root / "mcp.json").read_text())
     assert not work["outgoing"] and len(work["incoming"]) == 3
+
+
+def test_cli_explains_rejections_without_echoing_values(tmp_path, monkeypatch, capsys) -> None:
+    monkeypatch.setattr(cli, "configure_logging", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["harbor", "benchmark", "--repetitions", "2"])
+    assert cli.main() == 2
+    assert "repetitions" in capsys.readouterr().err
+    monkeypatch.setenv("FLAGSHIP_ROUTING", '{"retries": 9, "secret": "payload-sentinel"}')
+    monkeypatch.setattr(sys, "argv", ["harbor", "up", "--demo"])
+    assert cli.main() == 2
+    message = capsys.readouterr().err
+    assert "retries" in message and "payload-sentinel" not in message
+    monkeypatch.delenv("FLAGSHIP_ROUTING")
+    secret = "-----BEGIN PRIVATE KEY-----payload-sentinel"
+    document = {
+        "role": "accounts",
+        "outgoing": {"accounts:mcp": secret},
+        "incoming": {"gateway:accounts": "unused"},
+        "ops_digest": "a" * 64,
+    }
+    (tmp_path / "accounts.json").write_text(json.dumps(document))
+    monkeypatch.setenv("FLAGSHIP_CREDENTIALS", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["harbor", "serve", "accounts"])
+    assert cli.main() == 2
+    message = capsys.readouterr().err
+    assert "accounts:mcp" in message and "payload-sentinel" not in message
+    document["outgoing"] = {"entry-sentinel": None}
+    document["field-sentinel"] = secret
+    (tmp_path / "accounts.json").write_text(json.dumps(document))
+    assert cli.main() == 2
+    message = capsys.readouterr().err
+    assert "outgoing" in message and "sentinel" not in message
+    try:
+        int("payload-sentinel")
+    except ValueError as error:
+        assert "payload-sentinel" not in cli.safe_reason(error)
