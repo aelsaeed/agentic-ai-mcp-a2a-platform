@@ -121,6 +121,6 @@ Results on known splits, not held-out evidence:
 
 ## Where this stops
 
-Harbor uses synthetic records, single-process replay and task stores, and local observability. Internet-facing deployment requires managed customer/workload identities, TLS, distributed replay controls, task persistence, data governance and recovery drills. The hosted GitHub workflow has yet to execute. [Architecture decisions](docs/adr/README.md) · [Remediation matrix](docs/remediation.md) · [Final review candidate](docs/final-review.md) · [Production roadmap](docs/limitations.md)
+Harbor uses synthetic records, single-process replay and task stores, and local observability. Internet-facing deployment requires managed customer/workload identities, TLS, distributed replay controls, task persistence, data governance and recovery drills. Hosted GitHub Actions completed successfully on commit `3c7946d` for the Ubuntu and Windows quality/evaluation jobs, security scanning and Docker Compose. This CI result does not change the semantic model-quality limitations documented above. [View the workflow run](https://github.com/aelsaeed/agentic-ai-mcp-a2a-platform/actions/runs/46414708567). [Architecture decisions](docs/adr/README.md) · [Remediation matrix](docs/remediation.md) · [Final review candidate](docs/final-review.md) · [Production roadmap](docs/limitations.md)
 
 [MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
